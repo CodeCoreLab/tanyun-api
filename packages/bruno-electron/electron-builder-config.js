@@ -130,7 +130,15 @@ const config = {
     allowToChangeInstallationDirectory: true,
     allowElevation: true,
     createDesktopShortcut: true,
-    createStartMenuShortcut: true
+    createStartMenuShortcut: true,
+    // 安装向导语言：数组首位即默认语言（addLangs 按此顺序展开 MUI_LANGUAGE，
+    // NSIS 把第一个 MUI_LANGUAGE 的 LCID 赋给 $LANGUAGE）。
+    // 中文放首位 → 无论系统语言是中是英，向导都直接进中文，不弹语言框。
+    // en_US 保留在列表里作 LangString 兜底；将来要开放切换，只需加
+    // displayLanguageSelector: true（官方会调 MUI_LANGDLL_DISPLAY）。
+    // 不要在 resources/installer.nsh 手插 MUI_LANGUAGE —— 会与官方 addLangs
+    // 重复展开 MUI_LANGUAGEEX，makensis 直接中止打包。
+    installerLanguages: ['zh_CN', 'en_US']
   },
   pkg: {
     installLocation: '/Applications',
