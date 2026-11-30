@@ -42,14 +42,13 @@ jobs:
           - os: windows-latest
             label: Windows x64
             dist: win
-            # artifactName: ${name}_${version}_${arch}_win.${ext}
-            pattern: packages/bruno-electron/out/*win*.exe
+            # 由「规整产物命名」这一步统一改名后的最终产物
+            pattern: packages/bruno-electron/out/tanyun-api_*_x64_setup.exe
             artifact: tanyun-api-windows-x64
           - os: ubuntu-22.04
             label: Linux x64
             dist: linux
-            # artifactName: ${name}_${version}_${arch}_${os}.${ext}
-            pattern: packages/bruno-electron/out/*linux*.AppImage
+            pattern: packages/bruno-electron/out/tanyun-api_*_x64.AppImage
             artifact: tanyun-api-linux-x64
 
     steps:
@@ -82,18 +81,41 @@ jobs:
 
       - name: 打包安装包
         if: steps.gate.outputs.run == 'true'
-        run: npm run dist:${{ matrix.dist }} --workspace=packages/bruno-electron
+        # 只打 x64：config 里 win 默认 x64+arm64 双架构，arm64 走交叉打包会让
+        # 构建时间翻倍且当前无 arm64 需求。需要时把 --x64 换成 --x64 --arm64。
+        run: npm run dist:${{ matrix.dist }} --workspace=packages/bruno-electron -- --publish never --x64
         env:
-          # 无签名证书 → 只产未签名包，并阻止 electron-builder 自动查找证书后报错
+          # 不出签名：阻止 electron-builder 自动查找证书后报错
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          # 显式置空：本流程只产 artifact，不让 electron-builder 自行 publish
+          # 关键：本流程只产 artifact，禁止 electron-builder 自行发布。
+          # 只把 GH_TOKEN 置空不够 —— electron-builder 会判定「要发布但没有 token」
+          # 直接 ⨯ GitHub Personal Access Token is not set 退出（包已构建完但 job 失败）。
+          # 必须显式 --publish never 关掉这条路径。
           GH_TOKEN: ''
-          EP_GH_IGNORE_TIME: 'true'
 
-      - name: 列出产物
+      # electron-builder 的 win.artifactName 用 ${name}，而 name 取的是
+      # package.json 的 "bruno"，所以产物叫 bruno_2.0.0_x64_win.exe —— 与产品名
+      # TanyunAPI 不一致，直接发给用户会误解。这里统一改名并只挑目标产物。
+      - name: 规整产物命名
         if: steps.gate.outputs.run == 'true'
         shell: bash
-        run: ls -lh packages/bruno-electron/out/
+        run: |
+          set -euo pipefail
+          cd packages/bruno-electron/out
+          echo "== 原始产物 =="
+          ls -lh
+          ver=$(node -p "require('../package.json').version")
+          if [ '${{ matrix.dist }}' = 'win' ]; then
+            src=$(ls *x64_win.exe | head -1)
+            mv "$src" "tanyun-api_${ver}_x64_setup.exe"
+            rm -f ./*arm64* ./*.blockmap ./*.yml 2>/dev/null || true
+            echo "== 规整后 =="; ls -lh ./*.exe
+          else
+            src=$(ls *.AppImage | head -1)
+            mv "$src" "tanyun-api_${ver}_x64.AppImage"
+            rm -f ./*arm64* ./*.yml 2>/dev/null || true
+            echo "== 规整后 =="; ls -lh ./*.AppImage
+          fi
 
       - name: 上传 artifact
         if: steps.gate.outputs.run == 'true'
