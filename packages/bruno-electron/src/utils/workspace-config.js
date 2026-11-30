@@ -10,6 +10,8 @@ const posixifyPath = (p) => (p ? p.replace(/\\/g, '/') : p);
 
 const WORKSPACE_TYPE = 'workspace';
 const OPENCOLLECTION_VERSION = '1.0.0';
+// NOTE: 这两行是写入用户 .gitignore 的托管块标记，属持久化比对标识，不可本地化/改名。
+// 改名会导致既有用户的托管块无法被识别，从而重复追加。
 const GITIGNORE_MANAGED_BLOCK_START = '# Bruno managed collection remotes';
 const GITIGNORE_MANAGED_BLOCK_END = '# End Bruno managed collection remotes';
 

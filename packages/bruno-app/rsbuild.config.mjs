@@ -67,7 +67,21 @@ export default defineConfig({
     }
   },
   html: {
-    title: 'Bruno'
+    title: '探云 API',
+    // 运行时中文翻译引擎。必须是普通脚本（不加 defer）且排在业务 bundle 之前
+    // 执行：它靠劫持 DOM 写入接口（textContent / setAttribute / createTextNode）
+    // 在 React 渲染时就把文案换成中文，晚于 React 装载就只能靠 MutationObserver
+    // 兜底，首屏会闪英文。prepend 保证即使将来出现普通脚本也在最前。
+    // 源文件：src/i18n/runtime/i18n-runtime.js，由 scripts/sync-i18n-runtime.mjs 同步到 public/。
+    tags: [
+      { tag: 'script', attrs: { src: './static/js/i18n.js' }, head: true, prepend: true }
+    ]
+  },
+  // 产物由 Electron 以 file:// 打开（见 bruno-electron/src/utils/trusted-url.js）。
+  // 默认 assetPrefix 是 '/'，在 file:// 下会解析成盘符根目录，导致
+  // ERR_FILE_NOT_FOUND 白屏。必须是相对前缀。
+  output: {
+    assetPrefix: './'
   },
   tools: {
     rspack: {

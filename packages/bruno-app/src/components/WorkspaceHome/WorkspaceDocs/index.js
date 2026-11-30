@@ -51,7 +51,7 @@ const WorkspaceDocs = ({ workspace }) => {
 
     try {
       await dispatch(saveWorkspaceDocs(workspace.uid, localDocs));
-      toast.success('Documentation saved successfully');
+      toast.success('文档已保存');
       toggleViewMode();
     } catch (error) {
       console.error('Error saving workspace docs:', error);
@@ -70,7 +70,7 @@ const WorkspaceDocs = ({ workspace }) => {
       <div className="docs-header">
         <div className="docs-title">
           <IconFileText size={16} strokeWidth={1.5} />
-          <span>Documentation</span>
+          <span>文档</span>
         </div>
         {hasDocs && !isEditing && (
           <ActionIcon className="edit-btn" onClick={toggleViewMode}>
@@ -117,17 +117,17 @@ const WorkspaceDocs = ({ workspace }) => {
               <IconFileText size={52} strokeWidth={1} />
             </div>
             <p className="empty-text">
-              Add documentation to help your team work smoothly.
+              添加文档，方便团队协作与交接。
             </p>
-            <p className="empty-subtext">You can include:</p>
+            <p className="empty-subtext">可以写入：</p>
             <ul className="suggestions-list">
-              <li>Project overview</li>
-              <li>Setup instructions</li>
-              <li>Key workflows</li>
-              <li>Resources & FAQs</li>
+              <li>项目概览</li>
+              <li>接入说明</li>
+              <li>关键流程</li>
+              <li>资料与常见问题</li>
             </ul>
             <Button color="light" size="sm" icon={<IconPlus size={14} strokeWidth={1.5} />} onClick={handleAddDocumentation}>
-              Add Documentation
+              添加文档
             </Button>
           </div>
         )}

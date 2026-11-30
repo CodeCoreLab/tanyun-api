@@ -19,13 +19,13 @@
 | [Slovenčina](docs/contributing/contributing_sk.md)
 | [فارسی](docs/contributing/contributing_fa.md)
 
-## 参与探云 API 开发
+## Let's make Bruno better, together!!
 
-We are happy that you are looking to improve TanyunAPI. Below are the guidelines to run TanyunAPI on your computer.
+We are happy that you are looking to improve Bruno. Below are the guidelines to run Bruno on your computer.
 
 ### Technology Stack
 
-TanyunAPI is built using React and Electron.
+Bruno is built using React and Electron.
 
 Libraries we use
 
@@ -69,7 +69,7 @@ End-to-end (Playwright) tests live in the top-level `tests/` directory.
 
 ## Development
 
-TanyunAPI is a desktop app. Below are the instructions to run TanyunAPI.
+Bruno is a desktop app. Below are the instructions to run Bruno.
 
 > Note: We use React for the frontend and rsbuild for build and dev server.
 

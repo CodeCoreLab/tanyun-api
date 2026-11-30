@@ -60,10 +60,10 @@ const Docs = ({ collection }) => {
           {isEditing ? (
             <>
               <Button type="button" color="secondary" onClick={handleDiscardChanges}>
-                Cancel
+                取消
               </Button>
               <Button type="button" onClick={onSave}>
-                Save
+                保存
               </Button>
             </>
           ) : null}
@@ -94,25 +94,25 @@ const Docs = ({ collection }) => {
 export default Docs;
 
 const documentationPlaceholder = `
-Welcome to your collection documentation! This space is designed to help you document your API collection effectively.
+欢迎使用集合文档！这里是用来记录与维护你的 API 集合说明的地方。
 
-## Overview
-Use this section to provide a high-level overview of your collection. You can describe:
-- The purpose of these API endpoints
-- Key features and functionalities
-- Target audience or users
+## 概览
+用这一节说明集合的整体情况，可以写：
+- 这些接口的用途
+- 主要功能与能力
+- 面向的使用者
 
-## Best Practices
-- Keep documentation up to date
-- Include request/response examples
-- Document error scenarios
-- Add relevant links and references
+## 最佳实践
+- 文档与接口变更保持同步
+- 附上请求/响应示例
+- 记录错误场景与处理方式
+- 补充相关链接与参考资料
 
-## Markdown Support
-This documentation supports Markdown formatting! You can use:
-- **Bold** and *italic* text
-- \`code blocks\` and syntax highlighting
-- Tables and lists
-- [Links](https://github.com/CodeCoreLab/tanyun-api#readme)
-- And more!
+## Markdown 支持
+本文档支持 Markdown 语法，可以使用：
+- **粗体**与*斜体*
+- \`代码块\`与语法高亮
+- 表格与列表
+- [链接](https://github.com/CodeCoreLab/tanyun-api#readme)
+- 以及更多
 `;

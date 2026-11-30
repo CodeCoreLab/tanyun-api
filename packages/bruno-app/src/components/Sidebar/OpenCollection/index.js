@@ -27,7 +27,7 @@ const OpenCollectionModal = ({ onClose }) => {
     const openedCount = result?.opened?.length || 0;
     const failedCount = (result?.failed?.length || 0) + (result?.invalid?.length || 0);
     if (openedCount > 0) {
-      toast.success(`${openedCount === 1 ? 'Collection' : 'Collections'} added to workspace`);
+      toast.success(`${openedCount} 个集合已添加到工作区`);
     }
     if (failedCount > 0) {
       toast.error(`Failed to open ${failedCount} collection${failedCount === 1 ? '' : 's'}`);
@@ -75,7 +75,7 @@ const OpenCollectionModal = ({ onClose }) => {
           if (failedScans.length) {
             toast.error(`Failed to scan ${failedScans.length} folder${failedScans.length === 1 ? '' : 's'} for collections`);
           } else if (skippedItems.length) {
-            toast.error(`No Bruno collections found. ${skippedItems.length} skipped, config could not be read`);
+            toast.error(`No 探云 API 集合 found. ${skippedItems.length} skipped, config could not be read`);
           } else {
             toast.error('No Bruno collections found. Couldn\'t find a bruno.json or opencollection.yml');
           }
@@ -182,7 +182,7 @@ const OpenCollectionModal = ({ onClose }) => {
           <div className="w-full min-w-0 flex flex-col gap-3">
             <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
             <SelectionList
-              title="Collections"
+              title="集合"
               searchPlaceholder="Search Collections"
               items={collectionPaths}
               selectedItems={selectedCollectionPaths}

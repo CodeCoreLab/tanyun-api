@@ -1,12 +1,14 @@
 <br />
 <img src="../../assets/images/logo-transparent.png" width="80"/>
 
-### TanyunAPI - открытая IDE для исследования и тестирования API
+### Bruno - IDE с открытым исходным кодом для изучения и тестирования API.
 
-[![Website](https://img.shields.io/badge/Website-Visit-blue)](https://github.com/CodeCoreLab/tanyun-api#readme)
-[![Repo](https://img.shields.io/badge/Repository-GitHub-brightgreen)](https://github.com/CodeCoreLab/tanyun-api)
-
-> Открытый настольный API-клиент с самостоятельно разработанной архитектурой.
+[![GitHub version](https://badge.fury.io/gh/usebruno%2Fbruno.svg)](https://badge.fury.io/gh/usebruno%2Fbruno)
+[![CI](https://github.com/usebruno/bruno/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/usebruno/bruno/actions/workflows/tests.yml)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/usebruno/bruno)](https://github.com/usebruno/bruno/pulse)
+[![X](https://img.shields.io/twitter/follow/use_bruno?style=social&logo=x)](https://twitter.com/use_bruno)
+[![Website](https://img.shields.io/badge/Website-Visit-blue)](https://www.usebruno.com)
+[![Download](https://img.shields.io/badge/Download-Latest-brightgreen)](https://www.usebruno.com/downloads)
 
 [English](../../readme.md)
 | [Українська](./readme_ua.md)
@@ -26,149 +28,70 @@
 | [العربية](./readme_ar.md)
 | [日本語](./readme_ja.md)
 | [ქართული](./readme_ka.md)
-| [Nederlands](./readme_nl.md)
-| [فارسی](./readme_fa.md)
 | [हिन्दी](./readme_hi.md)
 
-TanyunAPI — это открытый настольный API-клиент с самостоятельно разработанной архитектурой для HTTP / gRPC / GraphQL / WebSocket и регрессии коллекций.
+Bruno - новый и инновационный клиент API, направленный на революцию в установившейся ситуации, представленной Postman и подобными инструментами.
 
-TanyunAPI хранит коллекции API напрямую в локальной файловой системе в виде обычных текстовых файлов.
+Bruno хранит ваши коллекции непосредственно в папке в вашей файловой системе. Для сохранения информации об API-запросах мы используем язык Bru.
 
-Совместно работайте над коллекциями с помощью Git или любой другой системы контроля версий.
+Для совместной работы над коллекциями API можно использовать git или любой другой контроль версий по вашему выбору.
 
-TanyunAPI работает офлайн-first и не требует облачной синхронизации; данные по умолчанию остаются на вашем устройстве.
+Bruno работает только в автономном режиме. Добавление облачной синхронизации в Bruno не планируется. Мы ценим конфиденциальность ваших данных и считаем, что они должны оставаться на вашем устройстве. Ознакомьтесь с нашим долгосрочным видением [здесь](https://github.com/usebruno/bruno/discussions/269)
 
-Repository: [CodeCoreLab/tanyun-api](https://github.com/CodeCoreLab/tanyun-api)
+![bruno](/assets/images/landing-2.png) <br /><br />
 
-![tanyun](../../assets/images/landing-2-dark.png#gh-light-mode-only)
-![tanyun](../../assets/images/landing-2-light.png#gh-dark-mode-only) <br /><br />
+### Работа на нескольких платформах 🖥️
 
-## Table of Contents
+![bruno](/assets/images/run-anywhere.png) <br /><br />
 
-- [Installation](#installation)
-- [CLI](#cli)
-- [Run with Docker](#run-with-docker)
-- [Features](#features)
-  - [Run across multiple platforms 🖥️](#run-across-multiple-platforms-%EF%B8%8F)
-  - [Collaborate via Git 👩‍💻🧑‍💻](#collaborate-via-git-%E2%80%8D%E2%80%8D)
-- [Important Links 📌](#important-links-)
-- [Showcase 🎥](#showcase-)
-- [Share Testimonials 📣](#share-testimonials-)
-- [Publishing to New Package Managers](#publishing-to-new-package-managers)
-- [Stay in touch 🌐](#stay-in-touch-)
-- [Trademark](#trademark)
-- [Contribute 👩‍💻🧑‍💻](#contribute-%E2%80%8D%E2%80%8D)
-- [Authors](#authors)
-- [License 📄](#license-)
+### Совместная работа через Git 👩‍💻🧑‍💻
 
-## Installation
+Или другая система контроля версий по вашему выбору
 
-探云 API 可通过本仓库 Releases 获取桌面端构建产物（Mac / Windows / Linux），具体安装步骤见发布说明。
+![bruno](/assets/images/version-control.png) <br /><br />
 
-```sh
-# 克隆源码本地开发
-git clone https://github.com/CodeCoreLab/tanyun-api.git
-cd tanyun-api
-npm install
-npm run dev
-```
+### Важные ссылки 📌
 
-## CLI
+- [Наше долгосрочное видение](https://github.com/usebruno/bruno/discussions/269)
+- [Roadmap](https://github.com/usebruno/bruno/discussions/384)
+- [Документация](https://docs.usebruno.com)
+- [Сайт](https://www.usebruno.com)
+- [Скачать Bruno](https://www.usebruno.com/downloads)
 
-The **CLI** lets you run your API collections from the command line, which is ideal for automated testing and CI/CD pipelines. Install it from npm using the package manager of your choice:
+### Витрина 🎥
 
-```sh
-npm install -g @tanyun/cli
-```
+- [Отзывы](https://github.com/usebruno/bruno/discussions/343)
+- [Центр знаний](https://github.com/usebruno/bruno/discussions/386)
+- [Скриптомания](https://github.com/usebruno/bruno/discussions/385)
 
-Navigate to the directory containing your collection and run it:
+### Поддержка ❤️
 
-```sh
-# Run every request in the collection
-bru run
+Гав! Если вам нравится проект, нажмите на звездочку ⭐ !!!
 
-# Run a single request
-bru run request.yml
+### Поделись отзывами 📣
 
-# Run a folder against a specific environment
-bru run folder --env Local
-```
+Если Бруно помог вам в работе и в ваших командах, пожалуйста, не забудьте поделиться своим [отзывом на нашем обсуждении в github](https://github.com/usebruno/bruno/discussions/343)
 
-For the full command reference, see the CLI help (`tanyun --help`) and repository docs.
+### Внести вклад 👩‍💻🧑‍💻
 
-## Run with Docker
+Я рад, что Вы хотите улучшить Бруно. Пожалуйста, ознакомьтесь с [этим гайдом](../contributing/contributing_ru.md)
 
-Official Docker images for the **CLI** let you run API collections in CI/CD pipelines and locally without installing Node.js or npm on the host. Build from `Dockerfile` in this repository; `alpine` and `debian` variants support `linux/amd64` and `linux/arm64`.
+Даже если вы не можете внести свой вклад с помощью кода, пожалуйста, не стесняйтесь сообщать об ошибках и пожеланиях к функциям, которые необходимо реализовать для решения вашей задачи.
 
-```sh
-# 本地构建 CLI 镜像
-docker build -f packages/bruno-cli/docker/images/alpine/Dockerfile -t tanyun-cli .
-
-# 挂载当前目录运行集合
-docker run -v "$(pwd):/collections" tanyun-cli run collections/
-```
-
-For Docker image build and CI examples, see `Dockerfile` and `.github/workflows` in this repository.
-
-## Features
-
-### Run across multiple platforms 🖥️
-
-![tanyun](../../assets/images/run-anywhere.png) <br /><br />
-
-### Collaborate via Git 👩‍💻🧑‍💻
-
-Or any version control system of your choice
-
-![tanyun](../../assets/images/version-control.png) <br /><br />
-
-## Important Links 📌
-
-- [Repository](https://github.com/CodeCoreLab/tanyun-api)
-- [Releases](https://github.com/CodeCoreLab/tanyun-api/releases)
-
-## Showcase 🎥
-
-
-## Share Testimonials 📣
-
-If TanyunAPI has helped you at work and your teams, please share feedback via [GitHub Issues](https://github.com/CodeCoreLab/tanyun-api/issues).
-
-## Publishing to New Package Managers
-
-Please see [here](../../publishing.md) for more information.
-
-## Stay in touch 🌐
-
-
-[Repository](https://github.com/CodeCoreLab/tanyun-api) <br />
-[Discord](https://discord.com/invite/KgcZUncpjq) <br />
-[Repository](https://github.com/CodeCoreLab/tanyun-api)
-
-## Trademark
-
-**Name**
-
-`TanyunAPI` is a trademark held by [Anoop M D](https://www.helloanoop.com/)
-
-**Logo**
-
-The logo is sourced from [OpenMoji](https://openmoji.org/library/emoji-1F436/). License: CC [BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
-## Contribute 👩‍💻🧑‍💻
-
-I am happy that you are looking to improve TanyunAPI. Please check out the [contributing guide](../../contributing.md)
-
-Even if you are not able to make contributions via code, please don't hesitate to file bugs and feature requests that needs to be implemented to solve your use case.
-
-## Authors
+### Авторы
 
 <div align="center">
-    <a href="https://github.com/CodeCoreLab/tanyun-api/graphs/contributors">
-        <img src="https://contrib.rocks/image?repo=CodeCoreLab/tanyun-api" />
+    <a href="https://github.com/usebruno/bruno/graphs/contributors">
+        <img src="https://contrib.rocks/image?repo=usebruno/bruno" />
     </a>
 </div>
 
-## License 📄
+### Оставайтесь на связи 🌐
+
+[X ( Twitter )](https://twitter.com/use_bruno) <br />
+[Наш сайт](https://www.usebruno.com) <br />
+[Discord](https://discord.com/invite/KgcZUncpjq)
+
+### Лицензия 📄
 
 [MIT](../../license.md)

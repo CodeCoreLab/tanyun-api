@@ -45,7 +45,7 @@ const ChooseFolderPage = () => {
           <div className="choose-folder-start">
             <DropZone
               icon={IconFolder}
-              title="Drop Bruno collection folders here"
+              title="Drop 探云 API 集合 folders here"
               hint={(
                 <>
                   Bruno Collection folder has <code>opencollection.yml</code> or <code>bruno.json</code> at the root

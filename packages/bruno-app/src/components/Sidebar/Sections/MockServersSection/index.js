@@ -25,7 +25,7 @@ const MockServersSection = () => {
       )}
       <SidebarSection
         id="mock-servers"
-        title="Mock Servers"
+        title="Mock 服务"
         icon={IconServer}
         actions={sectionActions}
         className="mock-servers-section"

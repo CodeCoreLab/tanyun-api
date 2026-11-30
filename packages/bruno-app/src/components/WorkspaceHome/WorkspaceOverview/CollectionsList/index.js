@@ -334,8 +334,8 @@ const CollectionsList = ({ workspace }) => {
         {workspaceCollections.length === 0 ? (
           <div className="empty-state">
             <IconBox size={32} strokeWidth={1.5} className="empty-icon" />
-            <h3 className="empty-title">No collections yet</h3>
-            <p className="empty-description">Create your first collection or open an existing one to get started.</p>
+            <h3 className="empty-title">还没有集合</h3>
+            <p className="empty-description">新建第一个集合，或打开已有集合开始使用。</p>
           </div>
         ) : (
           workspaceCollections.map((collection, index) => (

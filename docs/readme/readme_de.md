@@ -1,12 +1,14 @@
 <br />
-<img src="../../assets/images/logo-transparent.png" width="80"/>
+<img src="/assets/images/logo-transparent.png" width="80"/>
 
-### TanyunAPI - Open-Source-IDE zum Erkunden und Testen von APIs
+### Bruno - Opensource IDE zum Erkunden und Testen von APIs.
 
-[![Website](https://img.shields.io/badge/Website-Visit-blue)](https://github.com/CodeCoreLab/tanyun-api#readme)
-[![Repo](https://img.shields.io/badge/Repository-GitHub-brightgreen)](https://github.com/CodeCoreLab/tanyun-api)
-
-> Open-Source-Desktop-API-Client mit eigener Architektur.
+[![GitHub version](https://badge.fury.io/gh/usebruno%2Fbruno.svg)](https://badge.fury.io/gh/usebruno%2Fbruno)
+[![CI](https://github.com/usebruno/bruno/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/usebruno/bruno/actions/workflows/tests.yml)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/usebruno/bruno)](https://github.com/usebruno/bruno/pulse)
+[![X](https://img.shields.io/twitter/follow/use_bruno?style=social&logo=x)](https://twitter.com/use_bruno)
+[![Website](https://img.shields.io/badge/Website-Visit-blue)](https://www.usebruno.com)
+[![Download](https://img.shields.io/badge/Download-Latest-brightgreen)](https://www.usebruno.com/downloads)
 
 [English](../../readme.md)
 | [Українська](./readme_ua.md)
@@ -26,149 +28,138 @@
 | [العربية](./readme_ar.md)
 | [日本語](./readme_ja.md)
 | [ქართული](./readme_ka.md)
-| [Nederlands](./readme_nl.md)
-| [فارسی](./readme_fa.md)
 | [हिन्दी](./readme_hi.md)
 
-TanyunAPI ist ein Open-Source-Desktop-API-Client mit eigener Architektur für HTTP / gRPC / GraphQL / WebSocket und Collection-Regression.
+Bruno ist ein neuer und innovativer API-Client, der den Status Quo von Postman und ähnlichen Tools revolutionieren soll.
 
-TanyunAPI speichert API-Collections direkt im lokalen Dateisystem und beschreibt Anfragen als Klartextdateien.
+Bruno speichert deine Sammlungen direkt in einem Ordner in deinem Dateisystem. Wir verwenden eine einfache Textauszeichnungssprache - Bru - um Informationen über API-Anfragen zu speichern.
 
-Verwalten Sie Collections gemeinsam mit Git oder einem beliebigen Versionskontrollsystem.
+Du kannst Git oder eine andere Versionskontrolle deiner Wahl verwenden, um gemeinsam mit anderen an deinen API-Sammlungen zu arbeiten.
 
-TanyunAPI ist offline-frei und erfordert keine Cloud-Synchronisierung; Daten bleiben standardmäßig auf Ihrem Gerät.
+Bruno ist ein reines Offline-Tool. Es gibt keine Pläne, Bruno um eine Cloud-Synchronisation zu erweitern. Wir schätzen den Schutz deiner Daten und glauben, dass sie auf deinem Gerät bleiben sollten. Lies unsere Langzeit-Vision [hier](https://github.com/usebruno/bruno/discussions/269).
 
-Repository: [CodeCoreLab/tanyun-api](https://github.com/CodeCoreLab/tanyun-api)
+[Download Bruno](https://www.usebruno.com/downloads)
 
-![tanyun](../../assets/images/landing-2-dark.png#gh-light-mode-only)
-![tanyun](../../assets/images/landing-2-light.png#gh-dark-mode-only) <br /><br />
+📢 Sieh Dir unseren Vortrag auf der India FOSS 3.0 Conference [hier](https://www.youtube.com/watch?v=7bSMFpbcPiY) an.
 
-## Table of Contents
+![bruno](/assets/images/landing-2.png) <br /><br />
 
-- [Installation](#installation)
-- [CLI](#cli)
-- [Run with Docker](#run-with-docker)
-- [Features](#features)
-  - [Run across multiple platforms 🖥️](#run-across-multiple-platforms-%EF%B8%8F)
-  - [Collaborate via Git 👩‍💻🧑‍💻](#collaborate-via-git-%E2%80%8D%E2%80%8D)
-- [Important Links 📌](#important-links-)
-- [Showcase 🎥](#showcase-)
-- [Share Testimonials 📣](#share-testimonials-)
-- [Publishing to New Package Managers](#publishing-to-new-package-managers)
-- [Stay in touch 🌐](#stay-in-touch-)
-- [Trademark](#trademark)
-- [Contribute 👩‍💻🧑‍💻](#contribute-%E2%80%8D%E2%80%8D)
-- [Authors](#authors)
-- [License 📄](#license-)
+### Installation
 
-## Installation
+Bruno ist als Download [auf unserer Website](https://www.usebruno.com/downloads) für Mac, Windows und Linux verfügbar.
 
-探云 API 可通过本仓库 Releases 获取桌面端构建产物（Mac / Windows / Linux），具体安装步骤见发布说明。
+Du kannst Bruno auch über Paketmanager wie Homebrew, Chocolatey, Scoop, Snap, Flatpak und Apt installieren.
 
 ```sh
-# 克隆源码本地开发
-git clone https://github.com/CodeCoreLab/tanyun-api.git
-cd tanyun-api
-npm install
-npm run dev
+# Auf Mac via Homebrew
+brew install bruno
+
+# Auf Windows via Chocolatey
+choco install bruno
+
+# Auf Windows via Scoop
+scoop bucket add extras
+scoop install bruno
+
+# Auf Windows via winget
+winget install Bruno.Bruno
+
+# Auf Linux via Snap
+snap install bruno
+
+# Auf Linux via Flatpak
+flatpak install com.usebruno.Bruno
+
+# Auf Linux via Apt
+sudo mkdir -p /etc/apt/keyrings
+sudo apt update && sudo apt install gpg curl
+curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" \
+  | gpg --dearmor \
+  | sudo tee /etc/apt/keyrings/bruno.gpg > /dev/null
+sudo chmod 644 /etc/apt/keyrings/bruno.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" \
+  | sudo tee /etc/apt/sources.list.d/bruno.list
+sudo apt update && sudo apt install bruno
 ```
 
-## CLI
+### Einsatz auf verschiedensten Plattformen 🖥️
 
-The **CLI** lets you run your API collections from the command line, which is ideal for automated testing and CI/CD pipelines. Install it from npm using the package manager of your choice:
+![bruno](/assets/images/run-anywhere.png) <br /><br />
 
-```sh
-npm install -g @tanyun/cli
-```
+### Zusammenarbeit mit Git 👩‍💻🧑‍💻
 
-Navigate to the directory containing your collection and run it:
+Oder einer Versionskontrolle deiner Wahl
 
-```sh
-# Run every request in the collection
-bru run
+![bruno](/assets/images/version-control.png) <br /><br />
 
-# Run a single request
-bru run request.yml
+### Sponsoren
 
-# Run a folder against a specific environment
-bru run folder --env Local
-```
+#### Gold Sponsoren
 
-For the full command reference, see the CLI help (`tanyun --help`) and repository docs.
+<img src="/assets/images/sponsors/samagata.png" width="150"/>
 
-## Run with Docker
+#### Silber Sponsoren
 
-Official Docker images for the **CLI** let you run API collections in CI/CD pipelines and locally without installing Node.js or npm on the host. Build from `Dockerfile` in this repository; `alpine` and `debian` variants support `linux/amd64` and `linux/arm64`.
+<img src="/assets/images/sponsors/commit-company.png" width="70"/>
 
-```sh
-# 本地构建 CLI 镜像
-docker build -f packages/bruno-cli/docker/images/alpine/Dockerfile -t tanyun-cli .
+### Wichtige Links 📌
 
-# 挂载当前目录运行集合
-docker run -v "$(pwd):/collections" tanyun-cli run collections/
-```
+- [Unsere Langzeit-Vision](https://github.com/usebruno/bruno/discussions/269)
+- [Roadmap](https://github.com/usebruno/bruno/discussions/384)
+- [Dokumentation](https://docs.usebruno.com)
+- [Webseite](https://www.usebruno.com)
+- [Preise](https://www.usebruno.com/pricing)
+- [Download](https://www.usebruno.com/downloads)
 
-For Docker image build and CI examples, see `Dockerfile` and `.github/workflows` in this repository.
+### Showcase 🎥
 
-## Features
+- [Erfahrungsberichte](https://github.com/usebruno/bruno/discussions/343)
+- [Wissenswertes](https://github.com/usebruno/bruno/discussions/386)
+- [Scriptmania](https://github.com/usebruno/bruno/discussions/385)
 
-### Run across multiple platforms 🖥️
+### Unterstützung ❤️
 
-![tanyun](../../assets/images/run-anywhere.png) <br /><br />
+Wuff! Wenn du dieses Projekt magst, klick auf den ⭐ Button !!
 
-### Collaborate via Git 👩‍💻🧑‍💻
+### Teile Erfahrungsberichte 📣
 
-Or any version control system of your choice
+Wenn Bruno dir und in deinem Team bei der Arbeit geholfen hat, vergiss bitte nicht, deine [Erfahrungsberichte in unserer GitHub-Diskussion](https://github.com/usebruno/bruno/discussions/343) zu teilen.
 
-![tanyun](../../assets/images/version-control.png) <br /><br />
+### Bereitstellung in neuen Paket-Managern
 
-## Important Links 📌
+Mehr Informationen findest du [hier](../publishing/publishing_de.md).
 
-- [Repository](https://github.com/CodeCoreLab/tanyun-api)
-- [Releases](https://github.com/CodeCoreLab/tanyun-api/releases)
+### Mitmachen 👩‍💻🧑‍💻
 
-## Showcase 🎥
+Ich freue mich, dass du Bruno verbessern willst. Bitte schau dir den [Leitfaden zum Mitmachen](../contributing/contributing_de.md) an.
 
+Auch wenn du nicht in der Lage bist, einen Beitrag in Form von Code zu leisten, zögere bitte nicht, uns Fehler und Funktionswünsche mitzuteilen, die implementiert werden müssen, um deinen Anwendungsfall zu unterstützen.
 
-## Share Testimonials 📣
-
-If TanyunAPI has helped you at work and your teams, please share feedback via [GitHub Issues](https://github.com/CodeCoreLab/tanyun-api/issues).
-
-## Publishing to New Package Managers
-
-Please see [here](../../publishing.md) for more information.
-
-## Stay in touch 🌐
-
-
-[Repository](https://github.com/CodeCoreLab/tanyun-api) <br />
-[Discord](https://discord.com/invite/KgcZUncpjq) <br />
-[Repository](https://github.com/CodeCoreLab/tanyun-api)
-
-## Trademark
-
-**Name**
-
-`TanyunAPI` is a trademark held by [Anoop M D](https://www.helloanoop.com/)
-
-**Logo**
-
-The logo is sourced from [OpenMoji](https://openmoji.org/library/emoji-1F436/). License: CC [BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
-## Contribute 👩‍💻🧑‍💻
-
-I am happy that you are looking to improve TanyunAPI. Please check out the [contributing guide](../../contributing.md)
-
-Even if you are not able to make contributions via code, please don't hesitate to file bugs and feature requests that needs to be implemented to solve your use case.
-
-## Authors
+### Autoren
 
 <div align="center">
-    <a href="https://github.com/CodeCoreLab/tanyun-api/graphs/contributors">
-        <img src="https://contrib.rocks/image?repo=CodeCoreLab/tanyun-api" />
+    <a href="https://github.com/usebruno/bruno/graphs/contributors">
+        <img src="https://contrib.rocks/image?repo=usebruno/bruno" />
     </a>
 </div>
 
-## License 📄
+### In Verbindung bleiben 🌐
+
+[Twitter](https://twitter.com/use_bruno) <br />
+[Webseite](https://www.usebruno.com) <br />
+[Discord](https://discord.com/invite/KgcZUncpjq) <br />
+[LinkedIn](https://www.linkedin.com/company/usebruno)
+
+### Markenzeichen
+
+**Name**
+
+`Bruno` ist ein Markenzeichen von [Anoop M D](https://www.helloanoop.com/)
+
+**Logo**
+
+Das Logo stammt von [OpenMoji](https://openmoji.org/library/emoji-1F436/). Lizenz: CC [BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+### Lizenz 📄
 
 [MIT](../../license.md)

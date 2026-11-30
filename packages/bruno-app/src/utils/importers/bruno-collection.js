@@ -18,7 +18,7 @@ export const processBrunoCollection = async (jsonData) => {
     await validateSchema(collection);
     return collection;
   } catch (err) {
-    console.error('Error processing Bruno collection:', err);
+    console.error('Error processing 探云 API 集合:', err);
     throw new BrunoError('Import collection failed');
   }
 };

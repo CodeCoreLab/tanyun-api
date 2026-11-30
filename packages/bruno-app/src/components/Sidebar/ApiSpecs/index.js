@@ -33,7 +33,7 @@ const ApiSpecs = () => {
     return (
       <StyledWrapper>
         <div className="text-xs text-center placeholder py-4">
-          <div>No API Specs found.</div>
+          <div>未找到 API 规范。</div>
           <div className="mt-2">
             <OpenLink /> API Spec.
           </div>

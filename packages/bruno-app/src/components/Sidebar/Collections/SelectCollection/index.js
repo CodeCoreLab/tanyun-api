@@ -19,7 +19,7 @@ const SelectCollection = ({ onClose, onSelect, title }) => {
               </div>
             ))
           ) : (
-            <div>No collections found</div>
+            <div>未找到集合</div>
           )}
         </ul>
       </Modal>

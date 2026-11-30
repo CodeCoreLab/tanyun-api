@@ -108,8 +108,8 @@ const OverviewSection = ({ collection, storedSpec, collectionDrift, specDrift, r
           rightSection={(
             <Help icon="info" size={11} placement="left" width={220}>
               {autoCheckEnabled
-                ? `Bruno checks the spec for changes every ${autoCheckInterval} minutes. You can change this in Edit connection settings.`
-                : 'Bruno does not check the spec for changes on its own. Use Check for updates, or turn it on in Edit connection settings.'}
+                ? `探云 API checks the spec for changes every ${autoCheckInterval} minutes. You can change this in Edit connection settings.`
+                : '探云 API does not check the spec for changes on its own. Use Check for updates, or turn it on in Edit connection settings.'}
             </Help>
           )}
         >

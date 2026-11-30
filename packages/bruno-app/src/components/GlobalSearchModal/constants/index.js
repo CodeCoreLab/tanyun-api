@@ -24,9 +24,9 @@ export const SEARCH_CONFIG = {
 
 export const DOCUMENTATION_RESULT = {
   type: SEARCH_TYPES.DOCUMENTATION,
-  item: { id: 'docs', name: 'Bruno Documentation' },
-  name: 'Bruno Documentation',
+  item: { id: 'docs', name: '探云 API 文档' },
+  name: '探云 API 文档',
   path: '/',
-  description: 'Browse the official Bruno documentation',
+  description: 'Browse the official 探云 API documentation',
   matchType: MATCH_TYPES.DOCUMENTATION
 };

@@ -172,7 +172,7 @@ const General = () => {
       .catch((error) => {
         // cancelling resolves false, so this is a real failure: keep the existing value
         console.error(error);
-        toast.error('Failed to browse for a default location');
+        toast.error('选择默认存储位置失败');
       });
   };
 
@@ -188,20 +188,20 @@ const General = () => {
 
   return (
     <StyledWrapper className="w-full">
-      <div className="section-header">General Settings</div>
+      <div className="section-header">通用设置</div>
       <form className="bruno-form settings-form" onSubmit={formik.handleSubmit}>
-        <SettingsGroup title="Certificates">
+        <SettingsGroup title="证书">
           <CheckboxSetting
             id="sslVerification"
             name="sslVerification"
-            label="SSL/TLS Certificate Verification"
+            label="SSL/TLS 证书校验"
             checked={formik.values.sslVerification}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="customCaCertificateEnabled"
             name="customCaCertificate.enabled"
-            label="Use Custom CA Certificate"
+            label="使用自定义 CA 证书"
             checked={customCaCertificateEnabled}
             onChange={formik.handleChange}
           >
@@ -212,7 +212,7 @@ const General = () => {
                   <button
                     type="button"
                     className="ca-certificate-remove"
-                    aria-label="Remove custom CA certificate"
+                    aria-label="移除自定义 CA 证书"
                     data-testid="general-remove-ca-certificate"
                     disabled={!customCaCertificateEnabled}
                     onClick={deleteCaCertificate}
@@ -230,7 +230,7 @@ const General = () => {
                     onClick={() => inputFileCaCertificateRef.current.click()}
                   >
                     <IconUpload strokeWidth={1.5} size={14} aria-hidden="true" />
-                    Select File
+                    选择文件
                   </button>
                   <input
                     id="caCertFilePath"
@@ -247,7 +247,7 @@ const General = () => {
             <CheckboxSetting
               id="keepDefaultCaCertificatesEnabled"
               name="keepDefaultCaCertificates.enabled"
-              label="Keep Default CA Certificates"
+              label="保留默认 CA 证书"
               checked={formik.values.keepDefaultCaCertificates.enabled}
               onChange={formik.handleChange}
               disabled={keepDefaultCaCertificatesDisabled}
@@ -255,40 +255,40 @@ const General = () => {
           </CheckboxSetting>
         </SettingsGroup>
 
-        <SettingsGroup title="Cookies & Authorization">
+        <SettingsGroup title="Cookie 与授权">
           <CheckboxSetting
             id="storeCookies"
             name="storeCookies"
-            label="Store Cookies automatically"
+            label="自动保存 Cookie"
             checked={formik.values.storeCookies}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="sendCookies"
             name="sendCookies"
-            label="Send Cookies automatically"
+            label="自动发送 Cookie"
             checked={formik.values.sendCookies}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="oauth2.useSystemBrowser"
             name="oauth2.useSystemBrowser"
-            label="Use System Browser for OAuth2 Authorization"
+            label="使用系统浏览器进行 OAuth2 授权"
             checked={formik.values.oauth2.useSystemBrowser}
             onChange={formik.handleChange}
           />
         </SettingsGroup>
 
-        <SettingsGroup title="Auto Save">
+        <SettingsGroup title="自动保存">
           <CheckboxSetting
             id="autoSaveEnabled"
             name="autoSave.enabled"
-            label="Enable Auto Save"
+            label="启用自动保存"
             checked={autoSaveEnabled}
             onChange={formik.handleChange}
           />
           <SettingsField
-            label="Auto Save Delay (ms)"
+            label="自动保存延迟（毫秒）"
             htmlFor="autoSaveInterval"
             disabled={!autoSaveEnabled}
             error={autoSaveError}
@@ -310,8 +310,8 @@ const General = () => {
           </SettingsField>
         </SettingsGroup>
 
-        <SettingsGroup title="Requests">
-          <SettingsField label="Request Timeout (ms)" htmlFor="timeout" error={timeoutError}>
+        <SettingsGroup title="请求">
+          <SettingsField label="请求超时（毫秒）" htmlFor="timeout" error={timeoutError}>
             <input
               id="timeout"
               type="text"
@@ -329,15 +329,15 @@ const General = () => {
         </SettingsGroup>
 
         <SettingsGroup
-          title="Default Location"
-          description="Used as the default location for new workspaces and collections"
+          title="默认存储位置"
+          description="新建工作区与集合时使用的默认位置"
         >
           <SettingsField error={formik.errors.defaultLocation} className="default-location-field">
             <input
               type="text"
               name="defaultLocation"
               id="defaultLocation"
-              aria-label="Default Location"
+              aria-label="默认存储位置"
               data-testid="general-default-location-input"
               className="textbox cursor-pointer default-location-input"
               autoComplete="off"
@@ -348,7 +348,7 @@ const General = () => {
               onChange={formik.handleChange}
               value={formik.values.defaultLocation || ''}
               onClick={browseDefaultLocation}
-              placeholder="Click to browse for default location"
+              placeholder="点击选择默认存储位置"
             />
             <button
               type="button"
@@ -356,7 +356,7 @@ const General = () => {
               data-testid="general-browse-default-location"
               onClick={browseDefaultLocation}
             >
-              Browse
+              浏览
             </button>
           </SettingsField>
         </SettingsGroup>

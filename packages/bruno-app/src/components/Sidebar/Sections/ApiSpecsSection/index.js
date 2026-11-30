@@ -65,7 +65,7 @@ const ApiSpecsSection = () => {
       )}
       <SidebarSection
         id="api-specs"
-        title="API Specs"
+        title="API 规范"
         icon={IconFileCode}
         actions={sectionActions}
         className="api-specs-section"

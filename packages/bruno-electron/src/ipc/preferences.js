@@ -4,7 +4,7 @@ const { getPreferences, savePreferences } = require('../store/preferences');
 const { getGitVersion } = require('../utils/git');
 const { globalEnvironmentsStore } = require('../store/global-environments');
 const { getCachedSystemProxy, fetchSystemProxy } = require('../store/system-proxy');
-const { resolveDefaultLocation } = require('../utils/default-location');
+const { resolveDefaultLocation, isLegacyDefaultLocation } = require('../utils/default-location');
 const onboardUser = require('../app/onboarding');
 const LastOpenedCollections = require('../store/last-opened-collections');
 const WindowStateStore = require('../store/window-state');
@@ -23,7 +23,12 @@ const registerPreferencesIpc = (mainWindow) => {
     const preferences = getPreferences();
 
     // Set the default location if it hasn't been set by the user
-    if (!preferences.general?.defaultLocation || !fs.existsSync(preferences.general.defaultLocation)) {
+    // 同时刷新历史遗留的旧品牌默认路径（~/Documents/bruno → ~/Documents/TanyunAPI）：
+    // 旧值虽然目录存在，但名字仍是旧品牌，用户会看到过时的产品名。
+    // 只针对「旧默认路径」这一精确形态，用户自选的其它路径不动。
+    if (!preferences.general?.defaultLocation
+      || !fs.existsSync(preferences.general.defaultLocation)
+      || isLegacyDefaultLocation(preferences.general.defaultLocation)) {
       preferences.general ??= {};
       preferences.general.defaultLocation = resolveDefaultLocation();
       await savePreferences(preferences);

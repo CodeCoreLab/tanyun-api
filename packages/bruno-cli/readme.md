@@ -1,17 +1,17 @@
-# TanyunAPI CLI
+# Bruno CLI
 
-With TanyunAPI CLI, you can now run your API collections with ease using simple command line commands.
+With Bruno CLI, you can now run your API collections with ease using simple command line commands.
 
 This makes it easier to test your APIs in different environments, automate your testing process, and integrate your API tests with your continuous integration and deployment workflows.
 
-For detailed documentation, visit [CLI documentation](https://github.com/CodeCoreLab/tanyun-api#cli).
+For detailed documentation, visit [Bruno CLI Documentation](https://docs.usebruno.com/bru-cli/overview).
 
 ## Installation
 
-To install the TanyunAPI CLI, use the node package manager of your choice, such as NPM:
+To install the Bruno CLI, use the node package manager of your choice, such as NPM:
 
 ```bash
-npm install -g @tanyun/cli
+npm install -g @usebruno/cli
 ```
 
 ## Getting started
@@ -144,15 +144,15 @@ Bruno cli returns the following exit status codes:
 
 ## Support
 
-If you encounter any issues or have any feedback or suggestions, please raise them on our [GitHub repository](https://github.com/CodeCoreLab/tanyun-api)
+If you encounter any issues or have any feedback or suggestions, please raise them on our [GitHub repository](https://github.com/usebruno/bruno)
 
-Thank you for using TanyunAPI CLI!
+Thank you for using Bruno CLI!
 
 ## Changelog
 
 <!-- An absolute link is used here because npm treats links differently -->
 
-See [https://github.com/CodeCoreLab/tanyun-api/releases](https://github.com/CodeCoreLab/tanyun-api/releases)
+See [https://github.com/usebruno/bruno/releases](https://github.com/usebruno/bruno/releases)
 
 ## License
 

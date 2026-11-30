@@ -1039,7 +1039,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         info: {
           type: 'bruno-environment',
           exportedAt: new Date().toISOString(),
-          exportedUsing: `Bruno/v${appVersion}`
+          exportedUsing: `探云 API/v${appVersion}`
         }
       });
 
@@ -1070,7 +1070,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
           info: {
             type: 'bruno-environment',
             exportedAt: new Date().toISOString(),
-            exportedUsing: `Bruno/v${appVersion}`
+            exportedUsing: `探云 API/v${appVersion}`
           },
           environments
         };
@@ -2537,7 +2537,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         preserveScripts: !!options.preserveScripts
       });
     } catch (error) {
-      console.error('Error converting Postman to Bruno:', error);
+      console.error('Error converting Postman to 探云 API:', error);
       return Promise.reject(error);
     }
   });
@@ -2834,7 +2834,7 @@ const registerMainEventHandlers = (mainWindow) => {
               name: brunoConfig.name
             };
           } catch (error) {
-            console.warn(`Skipping invalid Bruno collection at ${pathname}: ${error.message}`);
+            console.warn(`Skipping invalid 探云 API 集合 at ${pathname}: ${error.message}`);
             return { pathname, skipped: true };
           }
         })

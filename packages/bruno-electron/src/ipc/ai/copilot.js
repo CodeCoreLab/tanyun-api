@@ -29,7 +29,7 @@ const isCopilotModelId = (id) => typeof id === 'string' && id.startsWith(COPILOT
 const copilotBrunoModelId = (copilotModelId) => `${COPILOT_MODEL_PREFIX}${copilotModelId}`;
 
 const editorHeaders = () => ({
-  'Editor-Version': `Bruno/${app.getVersion()}`,
+  'Editor-Version': `探云 API/${app.getVersion()}`,
   'X-GitHub-Api-Version': COPILOT_API_VERSION
 });
 

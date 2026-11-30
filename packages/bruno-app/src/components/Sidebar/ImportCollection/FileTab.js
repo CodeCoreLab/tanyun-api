@@ -63,7 +63,7 @@ const FileTab = ({
         return;
       }
 
-      toastError(new Error('The ZIP file is not a valid Bruno collection'));
+      toastError(new Error('The ZIP file is not a valid 探云 API 集合'));
     } catch (err) {
       toastError(err, 'Import ZIP file failed');
     } finally {

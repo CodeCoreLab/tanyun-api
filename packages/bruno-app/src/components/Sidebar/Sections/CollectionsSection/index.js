@@ -404,7 +404,7 @@ const CollectionsSection = () => {
       )}
       <SidebarSection
         id="collections"
-        title="Collections"
+        title="集合"
         icon={IconBox}
         actions={sectionActions}
       >

@@ -94,7 +94,7 @@ const ImportPage = () => {
           onDrop: () => setIsDragOverZone(false)
         }}
         title="Drop anywhere to import"
-        hint="OpenCollection · Bruno · Postman · Insomnia · OpenAPI · WSDL"
+        hint="OpenCollection · 探云 API · Postman · Insomnia · OpenAPI · WSDL"
         data-testid="import-page-drop-zone"
       >
         Or{' '}

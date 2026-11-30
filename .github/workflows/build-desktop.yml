@@ -79,6 +79,72 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: npm run build:web
 
+      # ---------------------------------------------------------------------
+      # 关键：把渲染产物装配进 bruno-electron/web
+      #
+      # 为什么必须显式做：electron-builder 的 files: ['**/*'] 只收 bruno-electron
+      # 目录下**已存在**的文件。上游把「dist → web」这一步放在脚本
+      # scripts/build-electron.js:82，而该脚本最后才调 dist:win；本流程为拿到
+      # 干净的退出码直接调了 dist:win，于是 web/ 从未被创建 —— 打进 asar 的就是
+      # 一个没有前端的壳，装上打开一片白（v2.0.0 的实际故障）。
+      #
+      # 不能改调 build-electron.js 的原因：它开头会 deleteFileIfExists 掉 web 再
+      # 重新拷贝，等于把上面的校验绕过去；而且它内部 catch 掉错误只 console.error，
+      # 失败也返回 0，无法作为 CI 判据。这里显式装配 + 断言，失败即红。
+      # ---------------------------------------------------------------------
+      - name: 装配渲染产物到 web 目录
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          src='packages/bruno-app/dist'
+          dst='packages/bruno-electron/web'
+
+          [ -f "$src/index.html" ] || { echo "::error::渲染产物缺失: $src/index.html"; exit 1; }
+
+          rm -rf "$dst"
+          mkdir -p "$dst"
+          cp -R "$src"/. "$dst"/
+
+          # 兜底：产物若仍是根绝对路径，file:// 下会解析到盘符根目录而白屏。
+          # rsbuild 已配 output.assetPrefix='./'，这里是二次防线，不依赖构建配置。
+          # 用 node 而不是 sed：sed -i 在 GNU/BSD 上语义不同（后者强制要求后缀，
+          # 会留下 .bak 文件一起被打进包），node 无此问题且 runner 上必然可用。
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const root = process.argv[1];
+            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+              const p = path.join(dir, e.name);
+              if (e.isDirectory()) return walk(p);
+              if (!p.endsWith(".html")) return;
+              const before = fs.readFileSync(p, "utf8");
+              const after = before.replace(/"\/static/g, "\"./static").replace(/href="\//g, "href=\"./");
+              if (after !== before) {
+                fs.writeFileSync(p, after);
+                console.log(`路径已相对化: ${p}`);
+              }
+            });
+            walk(root);
+          ' "$dst"
+
+          # 校验：三个条件缺一即视为产物不可用
+          [ -f "$dst/index.html" ]            || { echo "::error::web/index.html 缺失"; exit 1; }
+          [ -f "$dst/static/js/i18n.js" ]     || { echo "::error::中文本地化引擎 web/static/js/i18n.js 缺失"; exit 1; }
+          if grep -q 'src="/static\|href="/static' "$dst/index.html"; then
+            echo "::error::index.html 仍含根绝对路径，file:// 下会白屏"
+            grep -o 'src="[^"]*"' "$dst/index.html" || true
+            exit 1
+          fi
+          if find "$dst" -name '*.bak' | grep -q .; then
+            echo "::error::web 目录残留 .bak 文件，会一起打进安装包"
+            find "$dst" -name '*.bak'
+            exit 1
+          fi
+
+          echo "== web 目录已装配 =="
+          ls -1 "$dst"
+          du -sh "$dst"
+
       - name: 打包安装包
         if: steps.gate.outputs.run == 'true'
         # 只打 x64：config 里 win 默认 x64+arm64 双架构，arm64 走交叉打包会让
@@ -92,6 +158,49 @@ jobs:
           # 直接 ⨯ GitHub Personal Access Token is not set 退出（包已构建完但 job 失败）。
           # 必须显式 --publish never 关掉这条路径。
           GH_TOKEN: ''
+
+      # ---------------------------------------------------------------------
+      # 包内校验：确认前端产物真的进了 asar
+      #
+      # 前面的「装配 web 目录」只保证源目录正确；这一层保证 electron-builder
+      # 确实把它收进了 app.asar。v2.0.0 的故障恰恰是「源目录对、包里没有」，
+      # 只在源侧校验会漏掉这条路径，所以必须在产物侧再验一次。
+      # 用 npx asar 直读安装包内解出的 app.asar，检查 web/index.html 与 i18n 引擎。
+      # ---------------------------------------------------------------------
+      - name: 校验包内前端产物完整
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/bruno-electron/out
+          if [ '${{ matrix.dist }}' = 'win' ]; then
+            exe=$(ls *x64_win.exe | head -1)
+            workdir=$(mktemp -d)
+            7z x -y -o"$workdir" "$exe" >/dev/null
+            asar=$(find "$workdir" -name 'app.asar' -type f | head -1)
+          else
+            appimage=$(ls *.AppImage | head -1)
+            chmod +x "$appimage"
+            workdir=$(mktemp -d)
+            ( cd "$workdir" && "$OLDPWD/$appimage" --appimage-extract >/dev/null 2>&1 )
+            asar=$(find "$workdir" -name 'app.asar' -type f | head -1)
+          fi
+
+          [ -n "${asar:-}" ] || { echo "::error::安装包内未找到 app.asar"; exit 1; }
+          echo "asar: $asar ($(du -h "$asar" | cut -f1))"
+
+          list=$(npx --yes @electron/asar list "$asar")
+          # 注意：@electron/asar 的 list 按宿主平台分隔符输出，Windows runner 上是
+          # `\web\index.html`、Linux 上是 `/web/index.html`。统一把反斜杠折成斜杠
+          # 再比对，否则 Windows 侧必然误报「缺少文件」而挡住一个本来正常的包。
+          norm=$(printf '%s\n' "$list" | tr '\\' '/' )
+
+          for need in /web/index.html /web/static/js/i18n.js; do
+            printf '%s\n' "$norm" | grep -qxF "$need" \
+              || { echo "::error::asar 内缺少 $need —— 安装后打开会白屏"; exit 1; }
+          done
+          echo "包内前端产物校验通过"
+          rm -rf "$workdir"
 
       # electron-builder 的 win.artifactName 用 ${name}，而 name 取的是
       # package.json 的 "bruno"，所以产物叫 bruno_2.0.0_x64_win.exe —— 与产品名

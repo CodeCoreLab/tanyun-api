@@ -40,7 +40,7 @@ export const OPEN_COLLECTION_PAGES = [
     id: 'import',
     label: 'Import file or URL',
     title: 'Import',
-    description: 'From Postman, Insomnia, OpenAPI, WSDL or a Bruno export file',
+    description: 'From Postman, Insomnia, OpenAPI, WSDL or a 探云 API export file',
     icon: IconDownload,
     component: ImportPage
   },
@@ -56,7 +56,7 @@ export const OPEN_COLLECTION_PAGES = [
     id: 'my-computer',
     label: 'My computer',
     title: 'My computer',
-    description: 'Collections Bruno found on your computer',
+    description: 'Collections 探云 API found on your computer',
     icon: IconDeviceLaptop,
     group: 'sources',
     component: MyComputerPage
@@ -74,7 +74,7 @@ export const OPEN_COLLECTION_PAGES = [
     id: 'api-catalog',
     label: 'API Catalog',
     title: 'API Catalog',
-    description: 'Every public Bruno collection indexed from GitHub',
+    description: 'Every public 探云 API 集合 indexed from GitHub',
     icon: IconBrandSafari,
     group: 'sources',
     component: ApiCatalogPage
