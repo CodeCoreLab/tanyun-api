@@ -1,0 +1,114 @@
+name: Build Desktop Installers
+
+# 在 GitHub 托管 runner 上打桌面端安装包，本地不需要任何编译环境。
+#
+# 触发方式：
+#   · workflow_dispatch —— 手动触发（可只跑某一平台，默认两个平台全跑）
+#   · push tag v*       —— 打标签时自动构建并把产物挂到对应 Release
+#
+# 产物：Actions 的 artifact 常驻 30 天；tag 触发时同时上传到 GitHub Release。
+#
+# 为什么没有 macOS：electron-builder-config.js 的 mac.identity 是上游遗留的
+# 签名身份（'Anoop MD (W7LPPWA48L)'），本仓库没有对应 Developer ID 证书，
+# macos runner 上必然签名失败。要出 mac 包，先配好证书与
+# CSC_LINK / CSC_KEY_PASSWORD，再把 mac 矩阵项加回来。
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: '构建平台（all / win / linux）'
+        required: false
+        default: 'all'
+        type: choice
+        options: ['all', 'win', 'linux']
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: write # tag 触发时需要上传 Release 资产
+    strategy:
+      fail-fast: false # 单平台失败不拖累另一个平台
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows x64
+            dist: win
+            # artifactName: ${name}_${version}_${arch}_win.${ext}
+            pattern: packages/bruno-electron/out/*win*.exe
+            artifact: tanyun-api-windows-x64
+          - os: ubuntu-22.04
+            label: Linux x64
+            dist: linux
+            # artifactName: ${name}_${version}_${arch}_${os}.${ext}
+            pattern: packages/bruno-electron/out/*linux*.AppImage
+            artifact: tanyun-api-linux-x64
+
+    steps:
+      - name: 判断本平台是否需要构建
+        id: gate
+        shell: bash
+        run: |
+          want='${{ github.event.inputs.platforms }}'
+          cur='${{ matrix.dist }}'
+          if [ -z "$want" ] || [ "$want" = "all" ] || [ "$want" = "$cur" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "跳过 $cur（本次只构建 $want）"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.gate.outputs.run == 'true'
+
+      # 复用仓库既有 composite action：装 Node(.nvmrc) + npm ci + 构建全部 workspace 库
+      - name: 安装依赖并构建库
+        if: steps.gate.outputs.run == 'true'
+        uses: ./.github/actions/common/setup-node-deps
+
+      # bruno-electron 的打包脚本会把 packages/bruno-app/dist 拷成它的 web 目录，
+      # 所以必须先产出渲染进程构建产物
+      - name: 构建渲染进程
+        if: steps.gate.outputs.run == 'true'
+        run: npm run build:web
+
+      - name: 打包安装包
+        if: steps.gate.outputs.run == 'true'
+        run: npm run dist:${{ matrix.dist }} --workspace=packages/bruno-electron
+        env:
+          # 无签名证书 → 只产未签名包，并阻止 electron-builder 自动查找证书后报错
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # 显式置空：本流程只产 artifact，不让 electron-builder 自行 publish
+          GH_TOKEN: ''
+          EP_GH_IGNORE_TIME: 'true'
+
+      - name: 列出产物
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: ls -lh packages/bruno-electron/out/
+
+      - name: 上传 artifact
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.pattern }}
+          if-no-files-found: error
+          retention-days: 30
+
+      # 仅 tag 触发时挂到 Release；手动触发只产 artifact
+      - name: 上传到 Release
+        if: steps.gate.outputs.run == 'true' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.pattern }}
+          fail_on_unmatched_files: true
+          generate_release_notes: true
