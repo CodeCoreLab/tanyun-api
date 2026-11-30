@@ -173,21 +173,41 @@ jobs:
         run: |
           set -euo pipefail
           cd packages/bruno-electron/out
+          workdir=$(mktemp -d)
+          trap 'rm -rf "$workdir"' EXIT
+
           if [ '${{ matrix.dist }}' = 'win' ]; then
             exe=$(ls *x64_win.exe | head -1)
-            workdir=$(mktemp -d)
-            7z x -y -o"$workdir" "$exe" >/dev/null
-            asar=$(find "$workdir" -name 'app.asar' -type f | head -1)
+            echo "安装包: $exe ($(du -h "$exe" | cut -f1))"
+
+            # NSIS 安装包是自解压格式，app.asar 不在外层。
+            # 结构为：setup.exe → $PLUGINSDIR/app-64.7z → resources/app.asar
+            # （见 app-builder-lib/templates/nsis/include/extractAppPackage.nsh
+            #   的 decompress 宏：Nsis7z::Extract "$PLUGINSDIR\app-$arch.7z"）
+            # 所以必须两级解压：先解外层拿到内层 7z，再解 7z 拿 app.asar。
+            7z x -y -o"$workdir/outer" "$exe" >/dev/null
+            inner=$(find "$workdir/outer" -name 'app-*.7z' -type f -print -quit)
+            [ -n "$inner" ] || {
+              echo "::error::安装包内未找到 app-*.7z —— NSIS 打包结构异常"
+              find "$workdir/outer" -maxdepth 2 -type f | head -20
+              exit 1
+            }
+            echo "内层包: $(basename "$inner") ($(du -h "$inner" | cut -f1))"
+            7z x -y -o"$workdir/inner" "$inner" >/dev/null
+            asar=$(find "$workdir/inner" -name 'app.asar' -type f -print -quit)
           else
             appimage=$(ls *.AppImage | head -1)
             chmod +x "$appimage"
-            workdir=$(mktemp -d)
             ( cd "$workdir" && "$OLDPWD/$appimage" --appimage-extract >/dev/null 2>&1 )
-            asar=$(find "$workdir" -name 'app.asar' -type f | head -1)
+            asar=$(find "$workdir" -name 'app.asar' -type f -print -quit)
           fi
 
-          [ -n "${asar:-}" ] || { echo "::error::安装包内未找到 app.asar"; exit 1; }
-          echo "asar: $asar ($(du -h "$asar" | cut -f1))"
+          [ -n "${asar:-}" ] || {
+            echo "::error::安装包内未找到 app.asar"
+            find "$workdir" -maxdepth 4 -type d | head -20
+            exit 1
+          }
+          echo "asar: $(basename "$asar") ($(du -h "$asar" | cut -f1))"
 
           list=$(npx --yes @electron/asar list "$asar")
           # 注意：@electron/asar 的 list 按宿主平台分隔符输出，Windows runner 上是
@@ -200,7 +220,6 @@ jobs:
               || { echo "::error::asar 内缺少 $need —— 安装后打开会白屏"; exit 1; }
           done
           echo "包内前端产物校验通过"
-          rm -rf "$workdir"
 
       # electron-builder 的 win.artifactName 用 ${name}，而 name 取的是
       # package.json 的 "bruno"，所以产物叫 bruno_2.0.0_x64_win.exe —— 与产品名
