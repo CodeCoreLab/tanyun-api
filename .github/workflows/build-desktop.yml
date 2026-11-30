@@ -209,16 +209,35 @@ jobs:
           }
           echo "asar: $(basename "$asar") ($(du -h "$asar" | cut -f1))"
 
-          list=$(npx --yes @electron/asar list "$asar")
-          # 注意：@electron/asar 的 list 按宿主平台分隔符输出，Windows runner 上是
-          # `\web\index.html`、Linux 上是 `/web/index.html`。统一把反斜杠折成斜杠
-          # 再比对，否则 Windows 侧必然误报「缺少文件」而挡住一个本来正常的包。
-          norm=$(printf '%s\n' "$list" | tr '\\' '/' )
+          # 用仓库里已安装的 @electron/asar 模块直读，不走 `npx --yes`：
+          # npx 在 runner 上会临时拉一个版本（与本仓 3.4.1 不一致），实测在
+          # 171M 的大 asar 上返回的列表里查不到 web/，与同一 asar 本地可读矛盾。
+          # 落盘成文件再 grep，避免大列表经 shell 变量中转被换行/长度处理干扰。
+          node -e '
+            const asar = require("@electron/asar");
+            const list = asar.listPackage(process.argv[1]);
+            require("fs").writeFileSync("asar-list.txt", list.join("\n") + "\n");
+            console.log(`asar 条目总数: ${list.length}`);
+          ' "$asar"
 
-          for need in /web/index.html /web/static/js/i18n.js; do
-            printf '%s\n' "$norm" | grep -qxF "$need" \
-              || { echo "::error::asar 内缺少 $need —— 安装后打开会白屏"; exit 1; }
-          done
+          # 注意：listPackage 按宿主平台分隔符输出，Windows runner 上是
+          # `\web\index.html`。统一折成斜杠再比对，否则会误报「缺少文件」。
+          tr '\\' '/' < asar-list.txt > asar-list-norm.txt
+          echo "归一化条目数: $(wc -l < asar-list-norm.txt)"
+
+          if ! grep -qxF '/web/index.html' asar-list-norm.txt; then
+            echo "::error::asar 内缺少 /web/index.html —— 安装后打开会白屏"
+            echo "---- 含 web 的条目（最多 20 条）----"
+            grep -F 'web' asar-list-norm.txt | head -20 || echo "(无任何含 web 的条目)"
+            echo "---- 顶层目录 ----"
+            cut -d/ -f2 asar-list-norm.txt | sort -u | head -30
+            exit 1
+          fi
+          if ! grep -qxF '/web/static/js/i18n.js' asar-list-norm.txt; then
+            echo "::error::asar 内缺少 /web/static/js/i18n.js —— 中文不生效"
+            grep -F '/web/static' asar-list-norm.txt | head -20 || true
+            exit 1
+          fi
           echo "包内前端产物校验通过"
 
       # electron-builder 的 win.artifactName 用 ${name}，而 name 取的是
