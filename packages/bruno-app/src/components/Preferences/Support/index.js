@@ -1,7 +1,10 @@
 import React from 'react';
 import {
   IconSpeakerphone,
+  IconBrandTwitter,
   IconBrandGithub,
+  IconBrandDiscord,
+  IconBrandLinkedin,
   IconBook,
   IconExternalLink
 } from '@tabler/icons';
@@ -40,6 +43,27 @@ const SUPPORT_GROUPS = [
         label: 'COMMON.GITHUB',
         description: 'SUPPORT.GITHUB_DESCRIPTION'
       },
+      {
+        key: 'discord',
+        icon: IconBrandDiscord,
+        url: 'https://discord.com/invite/KgcZUncpjq',
+        label: 'COMMON.DISCORD',
+        description: 'SUPPORT.DISCORD_DESCRIPTION'
+      },
+      {
+        key: 'twitter',
+        icon: IconBrandTwitter,
+        url: 'https://twitter.com/use_bruno',
+        label: 'COMMON.TWITTER',
+        description: 'SUPPORT.TWITTER_DESCRIPTION'
+      },
+      {
+        key: 'linkedin',
+        icon: IconBrandLinkedin,
+        url: 'https://in.linkedin.com/company/usebruno',
+        label: 'COMMON.LINKEDIN',
+        description: 'SUPPORT.LINKEDIN_DESCRIPTION'
+      }
     ]
   }
 ];

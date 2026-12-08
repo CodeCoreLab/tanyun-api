@@ -125,7 +125,7 @@ const OAuth2Implicit = ({ save, item = {}, request, handleRun, updateAuth, colle
               onRun={handleRun}
               collection={collection}
               item={item}
-              placeholder={useSystemBrowser ? 'http://localhost:4380/callback' : undefined}
+              placeholder={useSystemBrowser ? 'https://oauth.usebruno.com/callback' : undefined}
               readOnly={readOnly}
               isCompact
             />

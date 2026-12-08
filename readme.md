@@ -1,12 +1,12 @@
 <br />
 <img src="assets/images/logo-transparent.png" width="80"/>
 
-### 探云 API (TanyunAPI) - Opensource IDE for exploring and testing APIs.
+### 探云 API (TanyunAPI) - 开源 IDE，用于探索和测试 API。
 
 [![Website](https://img.shields.io/badge/Website-Visit-blue)](https://github.com/CodeCoreLab/tanyun-api#readme)
-[![Repo](https://img.shields.io/badge/Repository-Gitea-brightgreen)](https://github.com/CodeCoreLab/tanyun-api)
+[![Repo](https://img.shields.io/badge/Repository-GitHub-brightgreen)](https://github.com/CodeCoreLab/tanyun-api)
 
-> 自研架构开发的开源桌面 API 客户端。
+> Forked from [Bruno](https://github.com/usebruno/bruno) (MIT). Upstream copyright remains with original authors — see `license.md`.
 
 **English**
 | [Українська](docs/readme/readme_ua.md)

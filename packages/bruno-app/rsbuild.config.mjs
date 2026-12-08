@@ -67,7 +67,7 @@ export default defineConfig({
     }
   },
   html: {
-    title: 'Bruno'
+    title: '探云 API'
   },
   tools: {
     rspack: {
