@@ -6,7 +6,7 @@
 [![Website](https://img.shields.io/badge/Website-Visit-blue)](https://github.com/CodeCoreLab/tanyun-api#readme)
 [![Repo](https://img.shields.io/badge/Repository-GitHub-brightgreen)](https://github.com/CodeCoreLab/tanyun-api)
 
-> 自研架構開發的開源桌面 API 用戶端。
+> Fork 自 [Bruno](https://github.com/usebruno/bruno)（MIT）的開源桌面 API 用戶端。
 
 [English](../../readme.md)
 | [Українська](./readme_ua.md)
@@ -30,7 +30,7 @@
 | [فارسی](./readme_fa.md)
 | [हिन्दी](./readme_hi.md)
 
-探雲 API（TanyunAPI）是自研架構的開源桌面 API 用戶端，面向 HTTP / gRPC / GraphQL / WebSocket 聯調與集合回歸。
+探雲 API（TanyunAPI）是 [Bruno](https://github.com/usebruno/bruno)（MIT）的 Fork 二次開發版本，面向 HTTP / gRPC / GraphQL / WebSocket 聯調與集合回歸。上游版權歸原作者所有，見 `license.md`。
 
 探雲 API 將介面集合直接保存在本地檔案系統目錄中，以純文字檔案描述 API 請求。
 

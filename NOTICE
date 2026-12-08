@@ -1,0 +1,37 @@
+# NOTICE — 来源与许可声明
+
+本项目（探云 API / TanyunAPI）是开源项目 **Bruno** 的 Fork 二次开发版本（derivative work）。
+
+## 上游信息
+
+| 项 | 值 |
+|---|---|
+| 项目名 | Bruno — Opensource IDE for exploring and testing APIs |
+| 仓库 | https://github.com/usebruno/bruno |
+| 上游许可证 | MIT License |
+| 上游版权 | Copyright (c) 2022 Anoop M D, Anusree P S and Contributors |
+
+## 许可
+
+本项目沿用上游的 **MIT License**，完整条文与上游版权声明见同目录 `license.md`。
+依 MIT 第 1 条，分发时须包含上游版权声明与许可声明。
+
+本项目的 `license.md` 中保留了上游原始版权行；本项目的修改部分由
+CodeCoreLab 主张版权，但**不得替代也不得删除上游版权声明**。
+
+## 派生改动概要
+
+1. **产品化重命名**：Bruno → TanyunAPI（探云 API），界面与文档中文化
+2. **桌面端安装包构建流水线**：新增 NSIS（Windows）/ macOS / Linux 三平台打包，
+   含 i18n 引擎前置、asar 包内校验、安装向导默认中文
+3. **开放式集合的 Git 协作体验打磨**：集合即文件、任意 Git 远端协作、离线优先
+4. **品牌资产替换**：logo、图标、产品名在 17 个语言 README 中统一
+
+## 再分发要求
+
+再分发本项目或其派生作品时，必须：
+
+1. 保留 `license.md` 与 `NOTICE` 两个文件
+2. 保留 `license.md` 内的原始版权声明
+   （`Copyright (c) 2022 Anoop M D, Anusree P S and Contributors`）
+3. 在新的 `NOTICE` 或文档中说明本项目（TanyunAPI）与上游 Bruno 的派生关系
