@@ -82,16 +82,26 @@ async function main() {
     await copyFolderIfExists('packages/bruno-app/dist', 'packages/bruno-electron/web');
 
     // Update static paths
+    //
+    // 探云：rsbuild 的 output.assetPrefix 已设为 './'，dist 产出的就是
+    // `./static/...` 相对路径。上游默认 assetPrefix 为 '/'，故原用
+    // /\/static/g -> './static' 全局替换；在本仓库它会把 `./static`
+    // 二次替换成 `../static`，而 app.asar 顶层并无 static 目录，结果是
+    // web/index.html 全部 JS 404、界面白屏。
+    // 改为幂等写法：只把「根绝对 /static」补成「./static」，已经是
+    // 相对形式（./static、../static）的一律不动。
     const files = await fs.readdir('packages/bruno-electron/web');
     for (const file of files) {
       if (file.endsWith('.html')) {
         let content = await fs.readFile(`packages/bruno-electron/web/${file}`, 'utf8');
-        content = content.replace(/\/static/g, './static');
+        content = content.replace(/(^|["'(=\s])\/static\//g, '$1./static/');
         await fs.writeFile(`packages/bruno-electron/web/${file}`, content);
       }
     }
 
     // update font load paths
+    // CSS 里的字体路径同理：rsbuild 已按 './static/font/...' 输出，
+    // 只需补「根绝对 /static/font」，不能再加 ../../ 前缀。
     const cssDir = path.join('packages/bruno-electron/web/static/css');
     try {
       const cssFiles = await fs.readdir(cssDir);
@@ -99,7 +109,7 @@ async function main() {
         if (file.endsWith('.css')) {
           const filePath = path.join(cssDir, file);
           let content = await fs.readFile(filePath, 'utf8');
-          content = content.replace(/\/static\/font/g, '../../static/font');
+          content = content.replace(/(^|["'(=\s])\/static\/font\//g, '$1../../static/font/');
           await fs.writeFile(filePath, content);
         }
       }

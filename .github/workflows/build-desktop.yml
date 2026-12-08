@@ -79,6 +79,89 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: npm run build:web
 
+      # ---------------------------------------------------------------------
+      # 关键：把渲染产物装配进 bruno-electron/web
+      #
+      # 为什么必须显式做：electron-builder 的 files: ['**/*'] 只收 bruno-electron
+      # 目录下**已存在**的文件。上游把「dist → web」这一步放在脚本
+      # scripts/build-electron.js，而本流程为拿到干净退出码直接调了 dist:win，
+      # 于是 web/ 从未被创建 —— 打进 asar 的就是没有前端的壳，装上打开一片白。
+      #
+      # 注意与 scripts/build-electron.js 的替换口径保持一致：本仓库 rsbuild 的
+      # output.assetPrefix 是 './'，dist 里已是相对路径，绝不能再做
+      # /\/static/ -> './static' 的全局替换，否则会二次变成 '../static'，
+      # 指向 app.asar 顶层不存在的 static 目录，同样白屏。
+      # 这里只补「根绝对 /static」，已是相对形式的一律不动。
+      # ---------------------------------------------------------------------
+      - name: 装配渲染产物到 web 目录
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          src='packages/bruno-app/dist'
+          dst='packages/bruno-electron/web'
+
+          [ -f "$src/index.html" ] || { echo "::error::渲染产物缺失: $src/index.html"; exit 1; }
+
+          rm -rf "$dst"
+          mkdir -p "$dst"
+          cp -R "$src"/. "$dst"/
+
+          # 兜底 + 归一：html 只补根绝对路径；css 字体路径上溯两级。
+          # 用 node 而不是 sed：sed -i 在 GNU/BSD 上语义不同（后者强制要求后缀，
+          # 会留下 .bak 文件一起被打进包），node 无此问题且 runner 上必然可用。
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const root = process.argv[1];
+            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+              const p = path.join(dir, e.name);
+              if (e.isDirectory()) return walk(p);
+              if (p.endsWith(".html")) {
+                const before = fs.readFileSync(p, "utf8");
+                // 只补根绝对 /static/，已是 ./static 或 ../static 的不动（幂等）
+                const after = before.replace(/(^|["\x27(= ])\/static\//g, "$1./static/");
+                if (after !== before) {
+                  fs.writeFileSync(p, after);
+                  console.log(`html 路径已相对化: ${p}`);
+                }
+              } else if (p.endsWith(".css")) {
+                const before = fs.readFileSync(p, "utf8");
+                // CSS 在 web/static/css/，到 web/static/font/ 需上溯两级
+                const after = before
+                  .replace(/(^|["\x27(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/")
+                  .replace(/(^|["\x27(= ])\.\/static\/font\//g, "$1../../static/font/");
+                if (after !== before) {
+                  fs.writeFileSync(p, after);
+                  console.log(`css 字体路径已修正: ${p}`);
+                }
+              }
+            });
+            walk(root);
+          ' "$dst"
+
+          # 删 sourcemap：会显著增大包体，且无调试需求
+          find "$dst" -name '*.map' -delete
+
+          # 校验：四个条件缺一即视为产物不可用
+          [ -f "$dst/index.html" ]        || { echo "::error::web/index.html 缺失"; exit 1; }
+          [ -f "$dst/static/js/i18n.js" ] || { echo "::error::中文本地化引擎 web/static/js/i18n.js 缺失"; exit 1; }
+          if grep -q 'src="/static\|href="/static' "$dst/index.html"; then
+            echo "::error::index.html 仍含根绝对路径，file:// 下会白屏"
+            grep -o 'src="[^"]*"' "$dst/index.html" || true
+            exit 1
+          fi
+          # 反向断言：不得出现 ../static（assetsPrefix 已相对化后二次替换的产物）
+          if grep -q '\.\./static/js' "$dst/index.html"; then
+            echo "::error::index.html 出现 ../static，指向 asar 顶层不存在的目录"
+            grep -o 'src="[^"]*"' "$dst/index.html" || true
+            exit 1
+          fi
+          if find "$dst" -name '*.bak' | grep -q .; then
+            echo "::error::web 目录残留 .bak 文件，会一起打进安装包"
+            find "$dst" -name '*.bak'
+            exit 1
+          fi
+
       - name: 打包安装包
         if: steps.gate.outputs.run == 'true'
         # 只打 x64：config 里 win 默认 x64+arm64 双架构，arm64 走交叉打包会让
