@@ -46,7 +46,7 @@ const readZip = async (zipFilePath, fileName) => {
     return { type: 'workspace-zip', file: { name: fileName, path: zipFilePath } };
   }
   if (!(await callIpc('renderer:is-bruno-collection-zip', zipFilePath))) {
-    throw new Error('The ZIP file is not a valid Bruno collection');
+    throw new Error('The ZIP file is not a valid 探云 API 集合');
   }
   return { rawData: { zipFilePath, collectionName: fileName.replace(ZIP_FILE, '') }, type: 'bruno-zip' };
 };

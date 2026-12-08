@@ -84,14 +84,13 @@ jobs:
       #
       # 为什么必须显式做：electron-builder 的 files: ['**/*'] 只收 bruno-electron
       # 目录下**已存在**的文件。上游把「dist → web」这一步放在脚本
-      # scripts/build-electron.js，而本流程为拿到干净退出码直接调了 dist:win，
-      # 于是 web/ 从未被创建 —— 打进 asar 的就是没有前端的壳，装上打开一片白。
+      # scripts/build-electron.js:82，而该脚本最后才调 dist:win；本流程为拿到
+      # 干净的退出码直接调了 dist:win，于是 web/ 从未被创建 —— 打进 asar 的就是
+      # 一个没有前端的壳，装上打开一片白（v2.0.0 的实际故障）。
       #
-      # 注意与 scripts/build-electron.js 的替换口径保持一致：本仓库 rsbuild 的
-      # output.assetPrefix 是 './'，dist 里已是相对路径，绝不能再做
-      # /\/static/ -> './static' 的全局替换，否则会二次变成 '../static'，
-      # 指向 app.asar 顶层不存在的 static 目录，同样白屏。
-      # 这里只补「根绝对 /static」，已是相对形式的一律不动。
+      # 不能改调 build-electron.js 的原因：它开头会 deleteFileIfExists 掉 web 再
+      # 重新拷贝，等于把上面的校验绕过去；而且它内部 catch 掉错误只 console.error，
+      # 失败也返回 0，无法作为 CI 判据。这里显式装配 + 断言，失败即红。
       # ---------------------------------------------------------------------
       - name: 装配渲染产物到 web 目录
         if: steps.gate.outputs.run == 'true'
@@ -110,6 +109,12 @@ jobs:
           # 兜底 + 归一：html 只补根绝对路径；css 字体路径上溯两级。
           # 用 node 而不是 sed：sed -i 在 GNU/BSD 上语义不同（后者强制要求后缀，
           # 会留下 .bak 文件一起被打进包），node 无此问题且 runner 上必然可用。
+          #
+          # 关键口径：本仓库 rsbuild 的 output.assetPrefix 是 './'，dist 里已经是
+          # ./static 相对路径。上游默认 assetPrefix='/' 才需要把 /static 换成
+          # ./static；在这里照抄会把 ./static 二次换成 ../static，指向 app.asar
+          # 顶层不存在的目录 → 同样白屏。故改为幂等写法：只补根绝对 /static/，
+          # 已是 ./static 或 ../static 的一律不动。
           node -e '
             const fs = require("fs"), path = require("path");
             const root = process.argv[1];
@@ -118,15 +123,16 @@ jobs:
               if (e.isDirectory()) return walk(p);
               if (p.endsWith(".html")) {
                 const before = fs.readFileSync(p, "utf8");
-                // 只补根绝对 /static/，已是 ./static 或 ../static 的不动（幂等）
                 const after = before.replace(/(^|["\x27(= ])\/static\//g, "$1./static/");
                 if (after !== before) {
                   fs.writeFileSync(p, after);
                   console.log(`html 路径已相对化: ${p}`);
                 }
               } else if (p.endsWith(".css")) {
+                // CSS 落在 web/static/css/，到 web/static/font/ 必须上溯两级；
+                // 而 ./static/font/ 从 CSS 自身目录解析会落到
+                // static/css/static/font（不存在），故一并归一。
                 const before = fs.readFileSync(p, "utf8");
-                // CSS 在 web/static/css/，到 web/static/font/ 需上溯两级
                 const after = before
                   .replace(/(^|["\x27(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/")
                   .replace(/(^|["\x27(= ])\.\/static\/font\//g, "$1../../static/font/");
@@ -139,18 +145,18 @@ jobs:
             walk(root);
           ' "$dst"
 
-          # 删 sourcemap：会显著增大包体，且无调试需求
+          # 删 sourcemap：显著增大包体且无调试需求
           find "$dst" -name '*.map' -delete
 
-          # 校验：四个条件缺一即视为产物不可用
-          [ -f "$dst/index.html" ]        || { echo "::error::web/index.html 缺失"; exit 1; }
-          [ -f "$dst/static/js/i18n.js" ] || { echo "::error::中文本地化引擎 web/static/js/i18n.js 缺失"; exit 1; }
+          # 校验：五个条件缺一即视为产物不可用
+          [ -f "$dst/index.html" ]            || { echo "::error::web/index.html 缺失"; exit 1; }
+          [ -f "$dst/static/js/i18n.js" ]     || { echo "::error::中文本地化引擎 web/static/js/i18n.js 缺失"; exit 1; }
           if grep -q 'src="/static\|href="/static' "$dst/index.html"; then
             echo "::error::index.html 仍含根绝对路径，file:// 下会白屏"
             grep -o 'src="[^"]*"' "$dst/index.html" || true
             exit 1
           fi
-          # 反向断言：不得出现 ../static（assetsPrefix 已相对化后二次替换的产物）
+          # 反向断言：assetPrefix 已相对化后再被二次替换的产物必须拦下
           if grep -q '\.\./static/js' "$dst/index.html"; then
             echo "::error::index.html 出现 ../static，指向 asar 顶层不存在的目录"
             grep -o 'src="[^"]*"' "$dst/index.html" || true
@@ -161,6 +167,10 @@ jobs:
             find "$dst" -name '*.bak'
             exit 1
           fi
+
+          echo "== web 目录已装配 =="
+          ls -1 "$dst"
+          du -sh "$dst"
 
       - name: 打包安装包
         if: steps.gate.outputs.run == 'true'
@@ -175,6 +185,87 @@ jobs:
           # 直接 ⨯ GitHub Personal Access Token is not set 退出（包已构建完但 job 失败）。
           # 必须显式 --publish never 关掉这条路径。
           GH_TOKEN: ''
+
+      # ---------------------------------------------------------------------
+      # 包内校验：确认前端产物真的进了 asar
+      #
+      # 前面的「装配 web 目录」只保证源目录正确；这一层保证 electron-builder
+      # 确实把它收进了 app.asar。v2.0.0 的故障恰恰是「源目录对、包里没有」，
+      # 只在源侧校验会漏掉这条路径，所以必须在产物侧再验一次。
+      # 用 npx asar 直读安装包内解出的 app.asar，检查 web/index.html 与 i18n 引擎。
+      # ---------------------------------------------------------------------
+      - name: 校验包内前端产物完整
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/bruno-electron/out
+          workdir=$(mktemp -d)
+          trap 'rm -rf "$workdir"' EXIT
+
+          if [ '${{ matrix.dist }}' = 'win' ]; then
+            exe=$(ls *x64_win.exe | head -1)
+            echo "安装包: $exe ($(du -h "$exe" | cut -f1))"
+
+            # NSIS 安装包是自解压格式，app.asar 不在外层。
+            # 结构为：setup.exe → $PLUGINSDIR/app-64.7z → resources/app.asar
+            # （见 app-builder-lib/templates/nsis/include/extractAppPackage.nsh
+            #   的 decompress 宏：Nsis7z::Extract "$PLUGINSDIR\app-$arch.7z"）
+            # 所以必须两级解压：先解外层拿到内层 7z，再解 7z 拿 app.asar。
+            7z x -y -o"$workdir/outer" "$exe" >/dev/null
+            inner=$(find "$workdir/outer" -name 'app-*.7z' -type f -print -quit)
+            [ -n "$inner" ] || {
+              echo "::error::安装包内未找到 app-*.7z —— NSIS 打包结构异常"
+              find "$workdir/outer" -maxdepth 2 -type f | head -20
+              exit 1
+            }
+            echo "内层包: $(basename "$inner") ($(du -h "$inner" | cut -f1))"
+            7z x -y -o"$workdir/inner" "$inner" >/dev/null
+            asar=$(find "$workdir/inner" -name 'app.asar' -type f -print -quit)
+          else
+            appimage=$(ls *.AppImage | head -1)
+            chmod +x "$appimage"
+            ( cd "$workdir" && "$OLDPWD/$appimage" --appimage-extract >/dev/null 2>&1 )
+            asar=$(find "$workdir" -name 'app.asar' -type f -print -quit)
+          fi
+
+          [ -n "${asar:-}" ] || {
+            echo "::error::安装包内未找到 app.asar"
+            find "$workdir" -maxdepth 4 -type d | head -20
+            exit 1
+          }
+          echo "asar: $(basename "$asar") ($(du -h "$asar" | cut -f1))"
+
+          # 用仓库里已安装的 @electron/asar 模块直读，不走 `npx --yes`：
+          # npx 在 runner 上会临时拉一个版本（与本仓 3.4.1 不一致），实测在
+          # 171M 的大 asar 上返回的列表里查不到 web/，与同一 asar 本地可读矛盾。
+          # 落盘成文件再 grep，避免大列表经 shell 变量中转被换行/长度处理干扰。
+          node -e '
+            const asar = require("@electron/asar");
+            const list = asar.listPackage(process.argv[1]);
+            require("fs").writeFileSync("asar-list.txt", list.join("\n") + "\n");
+            console.log(`asar 条目总数: ${list.length}`);
+          ' "$asar"
+
+          # 注意：listPackage 按宿主平台分隔符输出，Windows runner 上是
+          # `\web\index.html`。统一折成斜杠再比对，否则会误报「缺少文件」。
+          tr '\\' '/' < asar-list.txt > asar-list-norm.txt
+          echo "归一化条目数: $(wc -l < asar-list-norm.txt)"
+
+          if ! grep -qxF '/web/index.html' asar-list-norm.txt; then
+            echo "::error::asar 内缺少 /web/index.html —— 安装后打开会白屏"
+            echo "---- 含 web 的条目（最多 20 条）----"
+            grep -F 'web' asar-list-norm.txt | head -20 || echo "(无任何含 web 的条目)"
+            echo "---- 顶层目录 ----"
+            cut -d/ -f2 asar-list-norm.txt | sort -u | head -30
+            exit 1
+          fi
+          if ! grep -qxF '/web/static/js/i18n.js' asar-list-norm.txt; then
+            echo "::error::asar 内缺少 /web/static/js/i18n.js —— 中文不生效"
+            grep -F '/web/static' asar-list-norm.txt | head -20 || true
+            exit 1
+          fi
+          echo "包内前端产物校验通过"
 
       # electron-builder 的 win.artifactName 用 ${name}，而 name 取的是
       # package.json 的 "bruno"，所以产物叫 bruno_2.0.0_x64_win.exe —— 与产品名

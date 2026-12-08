@@ -119,7 +119,7 @@ const CloneGitRepository = ({ onClose, onFinish, onOpenCollections, onBusyChange
       ...prev,
       {
         step: 'scan',
-        title: 'Scanning for Bruno files',
+        title: 'Scanning for 探云 API files',
         completed: false
       }
     ]);
@@ -536,7 +536,7 @@ const CloneGitRepository = ({ onClose, onFinish, onOpenCollections, onBusyChange
                   )}
                   {collectionPaths.length > 0 && (
                     <SelectionList
-                      title="Collections"
+                      title="集合"
                       searchPlaceholder="Search Collections"
                       items={collectionPaths}
                       selectedItems={selectedCollectionPaths}

@@ -39,13 +39,13 @@ const SCRIPT_CONTEXTS = {
 };
 
 const SCRIPT_TYPE_LABELS = {
-  'tests': 'a Bruno tests script',
-  'pre-request': 'a Bruno pre-request script',
-  'post-response': 'a Bruno post-response script'
+  'tests': 'a 探云 API tests script',
+  'pre-request': 'a 探云 API pre-request script',
+  'post-response': 'a 探云 API post-response script'
 };
 
 const buildSystemPrompt = (scriptType) => {
-  const label = SCRIPT_TYPE_LABELS[scriptType] || 'a Bruno script';
+  const label = SCRIPT_TYPE_LABELS[scriptType] || 'a 探云 API script';
   const context = SCRIPT_CONTEXTS[scriptType] || '';
   return `You are an inline code-completion engine for ${label}.
 

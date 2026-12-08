@@ -63,7 +63,7 @@ const getCollectionName = (format, rawData) => {
       // Fallback to root name property
       return rawData.name || 'Insomnia Collection';
     case 'bruno':
-      return rawData.name || 'Bruno Collection';
+      return rawData.name || '探云 API 集合';
     case 'opencollection':
       return rawData.info?.name || 'OpenCollection';
     case 'wsdl':
@@ -792,8 +792,8 @@ export const BulkImportCollectionLocation = ({
                   <div className="w-full mb-6">
                     <SelectionList
                       dataTestId="selection-section-collections"
-                      title="Collections"
-                      searchPlaceholder="Search Collections"
+                      title="集合"
+                      searchPlaceholder="搜索集合"
                       items={sortedCollections}
                       selectedItems={selectedCollections}
                       onSelectAll={handleSelectAllCollections}
@@ -804,7 +804,7 @@ export const BulkImportCollectionLocation = ({
                       visibleRows={5}
                       rowHeight={isMultipleImport ? 60 : 30}
                       rowGap={4}
-                      emptyMessage="No collections found"
+                      emptyMessage="未找到集合"
                       showSelectedCount={true}
                     />
                   </div>

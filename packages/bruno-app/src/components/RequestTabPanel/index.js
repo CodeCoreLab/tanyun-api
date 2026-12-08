@@ -447,7 +447,7 @@ const RequestTabPanel = () => {
         <div className="pb-4 px-4">
           <div className="font-medium">Mock server not found</div>
           <div className="text-sm mt-2 opacity-70">
-            This mock server may have been removed. Create a new one from the Mock Servers sidebar.
+            该 Mock 服务可能已被移除。请从「Mock 服务」侧边栏重新创建一个。
           </div>
         </div>
       );

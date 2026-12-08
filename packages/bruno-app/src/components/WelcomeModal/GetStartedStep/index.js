@@ -4,10 +4,10 @@ import StyledWrapper from './StyledWrapper';
 
 const GetStartedStep = ({ onCreateCollection, onImportCollection, onOpenCollection, onStartRequest }) => (
   <StyledWrapper className="step-body">
-    <div className="step-label">Your first collection</div>
-    <div className="step-title">You're all set! What's next?</div>
+    <div className="step-label">你的第一个集合</div>
+    <div className="step-title">一切就绪，接下来做什么？</div>
     <div className="step-description">
-      Create a new collection to start building requests, or import one you already have.
+      新建一个集合开始编写请求，或导入你已有的集合。
     </div>
 
     <div className="primary-actions">
@@ -15,16 +15,16 @@ const GetStartedStep = ({ onCreateCollection, onImportCollection, onOpenCollecti
         <div className="card-icon">
           <IconPlus size={20} stroke={1.5} />
         </div>
-        <div className="card-title">Create Collection</div>
-        <div className="card-desc">Start fresh with a new API collection</div>
+        <div className="card-title">新建集合</div>
+        <div className="card-desc">从零开始创建一个新的接口集合</div>
       </button>
 
       <button className="primary-action-card" onClick={onImportCollection}>
         <div className="card-icon">
           <IconDownload size={20} stroke={1.5} />
         </div>
-        <div className="card-title">Import Collection</div>
-        <div className="card-desc">Bring in Postman, OpenAPI/Swagger, or Insomnia</div>
+        <div className="card-title">导入集合</div>
+        <div className="card-desc">支持 Postman、OpenAPI/Swagger 或 Insomnia</div>
       </button>
     </div>
 
@@ -34,8 +34,8 @@ const GetStartedStep = ({ onCreateCollection, onImportCollection, onOpenCollecti
           <IconFileImport size={16} stroke={1.5} />
         </span>
         <div>
-          <div className="secondary-label">Open existing collection</div>
-          <div className="secondary-desc">Open a Bruno collection from your filesystem</div>
+          <div className="secondary-label">打开已有集合</div>
+          <div className="secondary-desc">从本地磁盘打开一个探云 API 集合</div>
         </div>
       </button>
       <button className="secondary-action" onClick={onStartRequest}>
@@ -43,8 +43,8 @@ const GetStartedStep = ({ onCreateCollection, onImportCollection, onOpenCollecti
           <IconSend size={16} stroke={1.5} />
         </span>
         <div>
-          <div className="secondary-label">Get started with a request</div>
-          <div className="secondary-desc">Jump right in with a new HTTP request</div>
+          <div className="secondary-label">直接发一个请求</div>
+          <div className="secondary-desc">新建一个 HTTP 请求立即开始</div>
         </div>
       </button>
     </div>

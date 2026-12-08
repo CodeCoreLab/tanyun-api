@@ -6,34 +6,34 @@ const aboutBruno = require('./about-bruno');
 
 const template = [
   {
-    label: 'Collection',
+    label: '集合',
     submenu: [
       {
-        label: 'Open Collection',
+        label: '打开集合',
         click() {
           ipcMain.emit('menu:open-collection');
         }
       },
       {
-        label: 'Open Recent',
+        label: '最近打开',
         role: 'recentdocuments',
         visible: os.platform() == 'darwin',
         submenu: [
           {
-            label: 'Clear Recent',
+            label: '清除最近记录',
             role: 'clearrecentdocuments'
           }
         ]
       },
       { type: 'separator' },
       {
-        label: 'Quit',
+        label: '退出',
         click() {
           ipcMain.emit('main:start-quit-flow');
         }
       },
       {
-        label: 'Force Quit',
+        label: '强制退出',
         click() {
           process.exit();
         }
@@ -41,7 +41,7 @@ const template = [
     ]
   },
   {
-    label: 'Edit',
+    label: '编辑',
     submenu: [
       { role: 'undo' },
       { role: 'redo' },
@@ -56,12 +56,12 @@ const template = [
     ]
   },
   {
-    label: 'View',
+    label: '视图',
     submenu: [
       { role: 'toggledevtools' },
       { type: 'separator' },
       {
-        label: 'Actual Size',
+        label: '实际大小',
         accelerator: 'CommandOrControl+0',
         registerAccelerator: false,
         click() {
@@ -69,7 +69,7 @@ const template = [
         }
       },
       {
-        label: 'Zoom In',
+        label: '放大',
         accelerator: 'CommandOrControl+Plus',
         registerAccelerator: false,
         click() {
@@ -77,7 +77,7 @@ const template = [
         }
       },
       {
-        label: 'Zoom Out',
+        label: '缩小',
         accelerator: 'CommandOrControl+-',
         registerAccelerator: false,
         click() {
@@ -109,7 +109,7 @@ const template = [
           aboutWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(aboutBruno({ version }))}`);
         }
       },
-      { label: 'Documentation', click: () => ipcMain.emit('main:open-docs') }
+      { label: '使用文档', click: () => ipcMain.emit('main:open-docs') }
     ]
   }
 ];
