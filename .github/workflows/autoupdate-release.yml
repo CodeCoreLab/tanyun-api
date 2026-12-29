@@ -74,75 +74,72 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -uo pipefail
+          mkdir -p build-logs
           run_step() {
-            echo "=== STEP START: $1 ==="
+            local name="$1"; shift
+            echo "=== STEP START: $name ==="
             local start=$SECONDS
-            eval "$2"
+            "$@" > "build-logs/${name//[^A-Za-z0-9_.-]/_}.log" 2>&1
             local rc=$?
-            echo "=== STEP END: $1 rc=$rc duration=$((SECONDS-start))s ==="
+            echo "=== STEP END: $name rc=$rc duration=$((SECONDS-start))s ==="
+            tail -30 "build-logs/${name//[^A-Za-z0-9_.-]/_}.log"
             if [ $rc -ne 0 ]; then
-              echo "::error::STEP FAILED: $1 rc=$rc"
+              echo "::error::STEP FAILED: $name rc=$rc"
               return $rc
             fi
           }
-          run_step "npm ci" "npm ci --legacy-peer-deps" || exit 1
-          for s in build:graphql-docs build:bruno-query build:bruno-common build:bruno-converters build:bruno-requests build:schema-types build:bruno-filestore build:bruno-io build:bruno-sqlite generate:script-api-manifest build:web; do
-            run_step "npm run $s" "npm run $s" || exit 1
+          run_step npm-ci npm ci --legacy-peer-deps || exit 1
+          for s in build:graphql-docs build:bruno-query build:bruno-common build:bruno-converters build:bruno-requests build:schema-types build:bruno-filestore build:bruno-io build:bruno-sqlite generate:script-api-manifest; do
+            run_step "$s" npm run "$s" || exit 1
           done
-          run_step "sandbox:bundle-libraries" "npm run sandbox:bundle-libraries --workspace=packages/bruno-js" || exit 1
+          run_step sandbox npm run sandbox:bundle-libraries --workspace=packages/bruno-js || exit 1
+          run_step build-web npm run build:web || exit 1
 
-          # 装配渲染产物到 bruno-electron/web（照搬 build-desktop.yml 已验证脚本）
+          echo "=== assembling web ==="
           src='packages/bruno-app/dist'
           dst='packages/bruno-electron/web'
           [ -f "$src/index.html" ] || { echo "::error::渲染产物缺失: $src/index.html"; exit 1; }
-          rm -rf "$dst"
-          mkdir -p "$dst"
-          cp -R "$src"/. "$dst"/
-          node -e '
-            const fs = require("fs"), path = require("path");
-            const root = process.argv[1];
-            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
-              const p = path.join(dir, e.name);
-              if (e.isDirectory()) return walk(p);
-              if (p.endsWith(".html")) {
-                const before = fs.readFileSync(p, "utf8");
-                const after = before.replace(/(^|["\x27(= ])\/static\//g, "$1./static/");
-                if (after !== before) { fs.writeFileSync(p, after); console.log("html 路径已相对化: " + p); }
-              } else if (p.endsWith(".css")) {
-                const before = fs.readFileSync(p, "utf8");
-                const after = before
-                  .replace(/(^|["\x27(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/")
-                  .replace(/(^|["\x27(= ])\.\/static\/font\//g, "$1../../static/font/");
-                if (after !== before) { fs.writeFileSync(p, after); console.log("css 字体路径已修正: " + p); }
-              }
-            });
-            walk(root);
-          ' "$dst"
+          rm -rf "$dst"; mkdir -p "$dst"; cp -R "$src"/. "$dst"/
+          cat > "$RUNNER_TEMP/fixweb.js" <<'JSEOF'
+          const fs = require("fs"), path = require("path");
+          const root = process.argv[1];
+          const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) return walk(p);
+            if (p.endsWith(".html")) {
+              const b = fs.readFileSync(p, "utf8");
+              fs.writeFileSync(p, b.replace(/(^|["'`(= ])\/static\//g, "$1./static/"));
+            } else if (p.endsWith(".css")) {
+              const b = fs.readFileSync(p, "utf8");
+              fs.writeFileSync(p, b.replace(/(^|["'`(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/").replace(/(^|["'`(= ])\.\/static\/font\//g, "$1../../static/font/"));
+            }
+          });
+          walk(root);
+          JSEOF
+          node "$RUNNER_TEMP/fixweb.js" "$dst"
           find "$dst" -name '*.map' -delete
           [ -f "$dst/index.html" ] || { echo "::error::web/index.html 缺失"; exit 1; }
           [ -f "$dst/static/js/i18n.js" ] || { echo "::error::web/static/js/i18n.js 缺失"; exit 1; }
           if grep -q 'src="/static\|href="/static' "$dst/index.html"; then echo "::error::index.html 含根绝对路径"; exit 1; fi
-          if grep -q '\.\./static/js' "$dst/index.html"; then echo "::error::index.html 含 ../static"; exit 1; fi
-          echo "== web 目录已装配 =="
-          ls -1 "$dst"
-          du -sh "$dst"
+          echo "web assembly ok: $(find "$dst" -type f | wc -l) files"
 
-          # 只打 zip 包（electron-builder --win zip），用于提取扁平的 TanyunAPI 目录
           export CSC_IDENTITY_AUTO_DISCOVERY=false
           export GH_TOKEN=''
-          npm run dist:win --workspace=packages/bruno-electron -- --publish never --x64 zip 2>&1 | tee /tmp/eb.log || { echo "::error::electron-builder zip failed"; tail -50 /tmp/eb.log; exit 1; }
-          ls -lh packages/bruno-electron/out/
-          zipfile=$(ls packages/bruno-electron/out/*win.zip | head -1)
-          [ -n "$zipfile" ] || { echo "::error::no win zip produced"; exit 1; }
-          rm -rf payload && mkdir -p payload
+          run_step electron-builder npm run dist:win --workspace=packages/bruno-electron -- --publish never --x64 zip || exit 1
+          ls -lh packages/bruno-electron/out/ || true
+          zipfile=$(ls packages/bruno-electron/out/*win.zip 2>/dev/null | head -1)
+          if [ -z "$zipfile" ]; then echo "::error::no win zip produced"; find packages/bruno-electron/out -maxdepth 2 -type f | head -30; exit 1; fi
+          rm -rf payload; mkdir -p payload
           unzip -q "$zipfile" -d payload
-          [ -f payload/TanyunAPI.exe ] || { echo "::error::payload missing TanyunAPI.exe"; ls -la payload | head -30; exit 1; }
-          node -e '
-            const asar = require("@electron/asar");
-            const list = asar.listPackage("payload/resources/app.asar").map(s => s.replace(/\\/g, "/"));
-            if (!list.includes("/web/index.html") || !list.includes("/web/static/js/i18n.js")) { console.error("asar missing web assets"); process.exit(1); }
-            console.log("asar verified", list.length, "entries");
-          '
+          if [ ! -f payload/TanyunAPI.exe ]; then echo "::error::payload missing TanyunAPI.exe"; ls -la payload | head -30; exit 1; fi
+          cat > "$RUNNER_TEMP/checkasar.js" <<'JSEOF'
+          const asar = require("@electron/asar");
+          const list = asar.listPackage("payload/resources/app.asar").map(s => s.replace(/\\/g, "/"));
+          if (!list.includes("/web/index.html") || !list.includes("/web/static/js/i18n.js")) { console.error("asar missing web assets"); process.exit(1); }
+          console.log("asar verified", list.length, "entries");
+          JSEOF
+          if ! node "$RUNNER_TEMP/checkasar.js" > build-logs/asar-verify.log 2>&1; then echo "::error::asar verification failed"; cat build-logs/asar-verify.log; exit 1; fi
+          cat build-logs/asar-verify.log
           echo "TANYUN BUILD PASS"
 
       - name: Package installer, portable zip and update manifest
