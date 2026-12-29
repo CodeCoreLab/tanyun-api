@@ -59,6 +59,14 @@ jobs:
           $version = (Get-Content 'packages/bruno-electron/package.json' -Raw | ConvertFrom-Json).version
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "bruno-electron version invalid: $version" }
 
+          if ([string]::IsNullOrWhiteSpace($version)) { throw 'version resolution returned empty' }
+          $version = $version.Trim()
+          if ($env:EVENT_NAME -eq 'push') {
+            $tagVer = $env:REF_NAME -replace '^v', ''
+            if ($tagVer -ne $version) { throw "tag ($env:REF_NAME) != version source ($version)" }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Resolved version: $version"
 
       - name: Build business payload (GitHub hosted runner)
         shell: pwsh
