@@ -125,20 +125,20 @@ jobs:
 
           export CSC_IDENTITY_AUTO_DISCOVERY=false
           export GH_TOKEN=''
-          run_step electron-builder npm run dist:win --workspace=packages/bruno-electron -- --publish never --x64 zip || exit 1
+          run_step electron-builder bash -c 'cd packages/bruno-electron && exec npx electron-builder --win zip --x64 --config electron-builder-config.js --publish never' || exit 1
           ls -lh packages/bruno-electron/out/ || true
           zipfile=$(ls packages/bruno-electron/out/*win.zip 2>/dev/null | head -1)
           if [ -z "$zipfile" ]; then echo "::error::no win zip produced"; find packages/bruno-electron/out -maxdepth 2 -type f | head -30; exit 1; fi
           rm -rf payload; mkdir -p payload
-          unzip -q "$zipfile" -d payload
+          run_step unzip python -m zipfile -e "$zipfile" payload || exit 1
           if [ ! -f payload/TanyunAPI.exe ]; then echo "::error::payload missing TanyunAPI.exe"; ls -la payload | head -30; exit 1; fi
-          cat > "$RUNNER_TEMP/checkasar.js" <<'JSEOF'
+          cat > checkasar.cjs <<'JSEOF'
           const asar = require("@electron/asar");
           const list = asar.listPackage("payload/resources/app.asar").map(s => s.replace(/\\/g, "/"));
           if (!list.includes("/web/index.html") || !list.includes("/web/static/js/i18n.js")) { console.error("asar missing web assets"); process.exit(1); }
           console.log("asar verified", list.length, "entries");
           JSEOF
-          if ! node "$RUNNER_TEMP/checkasar.js" > build-logs/asar-verify.log 2>&1; then echo "::error::asar verification failed"; cat build-logs/asar-verify.log; exit 1; fi
+          if ! node checkasar.cjs > build-logs/asar-verify.log 2>&1; then echo "::error::asar verification failed"; cat build-logs/asar-verify.log; exit 1; fi
           cat build-logs/asar-verify.log
           echo "TANYUN BUILD PASS"
 
