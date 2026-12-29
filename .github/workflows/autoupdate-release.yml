@@ -68,64 +68,79 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Resolved version: $version"
 
-      - name: Build business payload (GitHub hosted runner)
-        shell: pwsh
+      - name: Build business payload (GitHub hosted runner, bash per existing build-desktop.yml)
+        shell: bash
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          # rsbuild 会把构建警告写 stderr；在 PS7 下避免被原生命令错误提升当成终止错误
-          $ErrorActionPreference = 'Continue'
-          $PSNativeCommandUseErrorActionPreference = $false
+          set -euo pipefail
           npm ci --legacy-peer-deps
-          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
-          $buildCmds = @(
-            'run build:graphql-docs', 'run build:bruno-query', 'run build:bruno-common',
-            'run sandbox:bundle-libraries --workspace=packages/bruno-js',
-            'run build:bruno-converters', 'run build:bruno-requests', 'run build:schema-types',
-            'run build:bruno-filestore', 'run build:bruno-io', 'run build:bruno-sqlite',
-            'run generate:script-api-manifest', 'run build:web'
-          )
-          foreach ($c in $buildCmds) {
-            $parts = $c -split ' '
-            npm @parts
-            if ($LASTEXITCODE -ne 0) { throw "npm $c failed" }
-          }
-          $src = 'packages/bruno-app/dist'; $dst = 'packages/bruno-electron/web'
-          if (-not (Test-Path "$src/index.html")) { throw "missing $src/index.html" }
-          if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-          New-Item -ItemType Directory -Force -Path $dst | Out-Null
-          Copy-Item "$src/*" $dst -Recurse -Force
-          @'
-          const fs = require("fs"), path = require("path");
-          const root = process.argv[1];
-          const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
-            const p = path.join(dir, e.name);
-            if (e.isDirectory()) return walk(p);
-            if (p.endsWith(".html")) {
-              const b = fs.readFileSync(p, "utf8");
-              fs.writeFileSync(p, b.replace(/(^|["'`(= ])\/static\//g, "$1./static/"));
-            } else if (p.endsWith(".css")) {
-              const b = fs.readFileSync(p, "utf8");
-              fs.writeFileSync(p, b.replace(/(^|["'`(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/").replace(/(^|["'`(= ])\.\/static\/font\//g, "$1../../static/font/"));
-            }
-          });
-          walk(root);
-          '@ | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'fixweb.js') -Encoding utf8
-          node (Join-Path $env:RUNNER_TEMP 'fixweb.js') $dst
-          if ($LASTEXITCODE -ne 0) { throw 'web path fix failed' }
-          Get-ChildItem $dst -Recurse -Filter '*.map' | Remove-Item -Force
-          if (-not (Test-Path "$dst/static/js/i18n.js")) { throw 'missing web/static/js/i18n.js' }
-          $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'; $env:GH_TOKEN = ''
-          npm run dist:win --workspace=packages/bruno-electron -- --publish never --x64 zip
-          if ($LASTEXITCODE -ne 0) { throw 'electron-builder zip failed' }
-          $zips = Get-ChildItem 'packages/bruno-electron/out' -Filter '*win.zip' | Sort-Object LastWriteTime -Descending
-          if (-not $zips) { throw 'no electron-builder win zip produced' }
-          New-Item -ItemType Directory -Force -Path payload | Out-Null
-          Expand-Archive -Path $zips[0].FullName -DestinationPath payload -Force
-          if (-not (Test-Path 'payload/TanyunAPI.exe')) { throw 'payload missing TanyunAPI.exe' }
-          node -e 'const a=require("@electron/asar");const l=a.listPackage("payload/resources/app.asar").map(s=>s.replace(/\\/g,"/"));if(!l.includes("/web/index.html")||!l.includes("/web/static/js/i18n.js")){console.error("asar missing web assets");process.exit(1)}console.log("asar verified",l.length,"entries")'
-          if ($LASTEXITCODE -ne 0) { throw 'asar verification failed' }
+          npm run build:graphql-docs
+          npm run build:bruno-query
+          npm run build:bruno-common
+          npm run sandbox:bundle-libraries --workspace=packages/bruno-js
+          npm run build:bruno-converters
+          npm run build:bruno-requests
+          npm run build:schema-types
+          npm run build:bruno-filestore
+          npm run build:bruno-io
+          npm run build:bruno-sqlite
+          npm run generate:script-api-manifest
+          npm run build:web
 
+          # 装配渲染产物到 bruno-electron/web（照搬 build-desktop.yml 已验证脚本）
+          src='packages/bruno-app/dist'
+          dst='packages/bruno-electron/web'
+          [ -f "$src/index.html" ] || { echo "::error::渲染产物缺失: $src/index.html"; exit 1; }
+          rm -rf "$dst"
+          mkdir -p "$dst"
+          cp -R "$src"/. "$dst"/
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const root = process.argv[1];
+            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+              const p = path.join(dir, e.name);
+              if (e.isDirectory()) return walk(p);
+              if (p.endsWith(".html")) {
+                const before = fs.readFileSync(p, "utf8");
+                const after = before.replace(/(^|["\x27(= ])\/static\//g, "$1./static/");
+                if (after !== before) { fs.writeFileSync(p, after); console.log("html 路径已相对化: " + p); }
+              } else if (p.endsWith(".css")) {
+                const before = fs.readFileSync(p, "utf8");
+                const after = before
+                  .replace(/(^|["\x27(= ])(?:\.\/)?\/static\/font\//g, "$1../../static/font/")
+                  .replace(/(^|["\x27(= ])\.\/static\/font\//g, "$1../../static/font/");
+                if (after !== before) { fs.writeFileSync(p, after); console.log("css 字体路径已修正: " + p); }
+              }
+            });
+            walk(root);
+          ' "$dst"
+          find "$dst" -name '*.map' -delete
+          [ -f "$dst/index.html" ] || { echo "::error::web/index.html 缺失"; exit 1; }
+          [ -f "$dst/static/js/i18n.js" ] || { echo "::error::web/static/js/i18n.js 缺失"; exit 1; }
+          if grep -q 'src="/static\|href="/static' "$dst/index.html"; then echo "::error::index.html 含根绝对路径"; exit 1; fi
+          if grep -q '\.\./static/js' "$dst/index.html"; then echo "::error::index.html 含 ../static"; exit 1; fi
+          echo "== web 目录已装配 =="
+          ls -1 "$dst"
+          du -sh "$dst"
+
+          # 只打 zip 包（electron-builder --win zip），用于提取扁平的 TanyunAPI 目录
+          export CSC_IDENTITY_AUTO_DISCOVERY=false
+          export GH_TOKEN=''
+          npm run dist:win --workspace=packages/bruno-electron -- --publish never --x64 zip 2>&1 | tee /tmp/eb.log || { echo "::error::electron-builder zip failed"; tail -50 /tmp/eb.log; exit 1; }
+          ls -lh packages/bruno-electron/out/
+          zipfile=$(ls packages/bruno-electron/out/*win.zip | head -1)
+          [ -n "$zipfile" ] || { echo "::error::no win zip produced"; exit 1; }
+          rm -rf payload && mkdir -p payload
+          unzip -q "$zipfile" -d payload
+          [ -f payload/TanyunAPI.exe ] || { echo "::error::payload missing TanyunAPI.exe"; ls -la payload | head -30; exit 1; }
+          node -e '
+            const asar = require("@electron/asar");
+            const list = asar.listPackage("payload/resources/app.asar").map(s => s.replace(/\\/g, "/"));
+            if (!list.includes("/web/index.html") || !list.includes("/web/static/js/i18n.js")) { console.error("asar missing web assets"); process.exit(1); }
+            console.log("asar verified", list.length, "entries");
+          '
+          echo "TANYUN BUILD PASS"
 
       - name: Package installer, portable zip and update manifest
         shell: pwsh
