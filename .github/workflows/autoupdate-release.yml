@@ -102,7 +102,7 @@ jobs:
           rm -rf "$dst"; mkdir -p "$dst"; cp -R "$src"/. "$dst"/
           cat > "$RUNNER_TEMP/fixweb.js" <<'JSEOF'
           const fs = require("fs"), path = require("path");
-          const root = process.argv[1];
+          const root = process.argv[2];
           const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
             const p = path.join(dir, e.name);
             if (e.isDirectory()) return walk(p);
