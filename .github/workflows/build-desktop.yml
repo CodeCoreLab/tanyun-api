@@ -13,6 +13,7 @@ name: Build Desktop Installers
 # macos runner 上必然签名失败。要出 mac 包，先配好证书与
 # CSC_LINK / CSC_KEY_PASSWORD，再把 mac 矩阵项加回来。
 on:
+  # 2026-12-29: 移除 push v* 自动触发，避免与 autoupdate-release.yml 冲突；仅保留手动触发
   workflow_dispatch:
     inputs:
       platforms:
@@ -21,8 +22,6 @@ on:
         default: 'all'
         type: choice
         options: ['all', 'win', 'linux']
-  push:
-    tags: ['v*']
 
 concurrency:
   group: build-desktop-${{ github.ref }}
