@@ -73,20 +73,23 @@ jobs:
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          set -euo pipefail
-          npm ci --legacy-peer-deps
-          npm run build:graphql-docs
-          npm run build:bruno-query
-          npm run build:bruno-common
-          npm run sandbox:bundle-libraries --workspace=packages/bruno-js
-          npm run build:bruno-converters
-          npm run build:bruno-requests
-          npm run build:schema-types
-          npm run build:bruno-filestore
-          npm run build:bruno-io
-          npm run build:bruno-sqlite
-          npm run generate:script-api-manifest
-          npm run build:web
+          set -uo pipefail
+          run_step() {
+            echo "=== STEP START: $1 ==="
+            local start=$SECONDS
+            eval "$2"
+            local rc=$?
+            echo "=== STEP END: $1 rc=$rc duration=$((SECONDS-start))s ==="
+            if [ $rc -ne 0 ]; then
+              echo "::error::STEP FAILED: $1 rc=$rc"
+              return $rc
+            fi
+          }
+          run_step "npm ci" "npm ci --legacy-peer-deps" || exit 1
+          for s in build:graphql-docs build:bruno-query build:bruno-common build:bruno-converters build:bruno-requests build:schema-types build:bruno-filestore build:bruno-io build:bruno-sqlite generate:script-api-manifest build:web; do
+            run_step "npm run $s" "npm run $s" || exit 1
+          done
+          run_step "sandbox:bundle-libraries" "npm run sandbox:bundle-libraries --workspace=packages/bruno-js" || exit 1
 
           # 装配渲染产物到 bruno-electron/web（照搬 build-desktop.yml 已验证脚本）
           src='packages/bruno-app/dist'
