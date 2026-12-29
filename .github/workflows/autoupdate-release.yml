@@ -209,6 +209,15 @@ jobs:
           Write-Host "PACKAGING PASS isDryRun=$isDryRun"
 
 
+      - name: Build source archive (GitHub hosted runner)
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix="tanyun-api-$VERSION/" -o "release-out/tanyun-api-src-$VERSION.zip" HEAD
+          ls -lh "release-out/tanyun-api-src-$VERSION.zip"
+
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -216,6 +225,7 @@ jobs:
           path: |
             release-out/*-setup.exe
             release-out/*-win-x64.zip
+            release-out/tanyun-api-src-*.zip
             release-out/update.json
             release-out/update.json.sig
             release-out/SHA256SUMS.txt
@@ -238,5 +248,5 @@ jobs:
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" --target "${{ github.sha }}" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "星码台自动更新版本 $VERSION" --latest
           fi
-          gh release upload "$TAG" "tanyun-api-$VERSION-setup.exe" "tanyun-api-$VERSION-win-x64.zip" update.json update.json.sig SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "tanyun-api-$VERSION-setup.exe" "tanyun-api-$VERSION-win-x64.zip" "tanyun-api-src-$VERSION.zip" update.json update.json.sig SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
           echo "Published release $TAG"
